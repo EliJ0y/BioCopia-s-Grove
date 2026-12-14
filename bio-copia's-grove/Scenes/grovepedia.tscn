@@ -15,11 +15,11 @@
 script = ExtResource("1_62bp2")
 
 [node name="Grovepedia" type="TextureButton" parent="." unique_id=1500382093]
-offset_left = 1120.0
-offset_top = 470.0
-offset_right = 1360.0
-offset_bottom = 710.0
-scale = Vector2(0.55, 0.55)
+offset_left = 1160.0
+offset_top = 495.0
+offset_right = 1400.0
+offset_bottom = 735.0
+scale = Vector2(0.45, 0.45)
 texture_normal = ExtResource("2_rn4c0")
 
 [node name="Pages" type="Control" parent="." unique_id=1884598275]

@@ -1,0 +1,51 @@
+[gd_scene format=3 uid="uid://c4xucgcj47nej"]
+
+[ext_resource type="Script" uid="uid://lmnbfe6w4pur" path="res://Scripts/temp_exp_&_coin_gain.gd" id="1_1vt48"]
+[ext_resource type="Texture2D" uid="uid://cfvuts5qxqtcw" path="res://Assets/Brown Background.png" id="1_eid4a"]
+[ext_resource type="Texture2D" uid="uid://rke8syskdjnd" path="res://Assets/Brown Arrow.png" id="3_6dhuk"]
+
+[node name="Temp Exp & Coin Gain" type="Node2D" unique_id=824193629]
+script = ExtResource("1_1vt48")
+
+[node name="BG" type="Sprite2D" parent="." unique_id=242533475]
+scale = Vector2(0.7, 0.7)
+texture = ExtResource("1_eid4a")
+centered = false
+
+[node name="Easy Level" type="Button" parent="." unique_id=679368350]
+offset_left = 415.0
+offset_top = 180.0
+offset_right = 930.0
+offset_bottom = 257.0
+theme_override_font_sizes/font_size = 50
+text = "Easy Difficulty Level"
+
+[node name="Normal Level" type="Button" parent="." unique_id=1761460231]
+offset_left = 375.0
+offset_top = 330.0
+offset_right = 965.0
+offset_bottom = 407.0
+theme_override_font_sizes/font_size = 50
+text = "Normal Difficulty Level"
+
+[node name="Hard Level" type="Button" parent="." unique_id=570722697]
+offset_left = 410.0
+offset_top = 480.0
+offset_right = 935.0
+offset_bottom = 557.0
+theme_override_font_sizes/font_size = 50
+text = "Hard Difficulty Level"
+
+[node name="Back Arrow" type="TextureButton" parent="." unique_id=687797135]
+offset_left = 1020.0
+offset_top = -20.0
+offset_right = 1686.0
+offset_bottom = 355.0
+scale = Vector2(0.5, 0.5)
+texture_normal = ExtResource("3_6dhuk")
+flip_h = true
+
+[connection signal="pressed" from="Easy Level" to="." method="_on_easy_level_pressed"]
+[connection signal="pressed" from="Normal Level" to="." method="_on_normal_level_pressed"]
+[connection signal="pressed" from="Hard Level" to="." method="_on_hard_level_pressed"]
+[connection signal="pressed" from="Back Arrow" to="." method="_on_back_arrow_pressed"]

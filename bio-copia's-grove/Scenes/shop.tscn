@@ -12,11 +12,11 @@
 script = ExtResource("1_a0mxf")
 
 [node name="Shop Icon" type="TextureButton" parent="." unique_id=1319986056]
-offset_left = 1115.0
-offset_top = 160.0
-offset_right = 1390.0
-offset_bottom = 402.0
-scale = Vector2(0.5, 0.5)
+offset_left = 1160.0
+offset_top = 270.0
+offset_right = 1435.0
+offset_bottom = 512.0
+scale = Vector2(0.4, 0.4)
 texture_normal = ExtResource("2_2shtd")
 
 [node name="Shop Panel" type="Panel" parent="." unique_id=939066191]

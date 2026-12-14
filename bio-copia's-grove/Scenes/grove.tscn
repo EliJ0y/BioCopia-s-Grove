@@ -3,6 +3,8 @@
 [ext_resource type="Script" uid="uid://d0u137p86ymkk" path="res://Scripts/grove.gd" id="1_ljmod"]
 [ext_resource type="Texture2D" uid="uid://d2gshgnkohefx" path="res://Assets/garden.jpg" id="2_w2feb"]
 [ext_resource type="Texture2D" uid="uid://bai0q6wj05yjl" path="res://Assets/UI Background.png" id="5_nsnxl"]
+[ext_resource type="Texture2D" uid="uid://wasdvsm4m2m4" path="res://Assets/exp.png" id="5_w2feb"]
+[ext_resource type="PackedScene" uid="uid://mkrcehwcg84v" path="res://Scenes/exp_bar.tscn" id="7_pjb1j"]
 [ext_resource type="Texture2D" uid="uid://ck2ss7rskpr8g" path="res://Assets/Coins.PNG" id="7_w2feb"]
 [ext_resource type="Texture2D" uid="uid://rke8syskdjnd" path="res://Assets/Brown Arrow.png" id="9_31wnx"]
 [ext_resource type="PackedScene" uid="uid://1171ul00t5cm" path="res://Scenes/shop.tscn" id="10_uqjfs"]
@@ -63,18 +65,29 @@ offset_bottom = 355.0
 scale = Vector2(0.5, 0.5)
 texture_normal = ExtResource("9_31wnx")
 
-[node name="Coins" type="Sprite2D" parent="Control" unique_id=1538656539]
-position = Vector2(1210, 40)
-scale = Vector2(0.5, 0.5)
+[node name="Exp" type="Sprite2D" parent="Control" unique_id=1538656539]
+position = Vector2(1210, 60)
+scale = Vector2(0.175, 0.175)
+texture = ExtResource("5_w2feb")
+
+[node name="Coins" type="Sprite2D" parent="Control" unique_id=11117060]
+position = Vector2(1210, 140)
+scale = Vector2(0.45, 0.45)
 texture = ExtResource("7_w2feb")
 
-[node name="Coin Amount" type="Label" parent="Control" unique_id=1213037884]
-layout_mode = 0
-offset_left = 1005.0
-offset_top = 3.0
-offset_right = 1142.0
-offset_bottom = 113.0
-theme_override_font_sizes/font_size = 80
+[node name="Coin Amount" type="Label" parent="Control/Coins" unique_id=1213037884]
+offset_left = -430.0
+offset_top = -30.0
+offset_right = -160.0
+offset_bottom = 107.0
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 15
+theme_override_font_sizes/font_size = 100
+text = "200"
+horizontal_alignment = 2
+vertical_alignment = 1
+
+[node name="Exp Bar" parent="." unique_id=1332261673 instance=ExtResource("7_pjb1j")]
 
 [node name="Shop" parent="." unique_id=568597562 instance=ExtResource("10_uqjfs")]
 
@@ -83,3 +96,5 @@ theme_override_font_sizes/font_size = 80
 [node name="Grovepedia" parent="." unique_id=984212147 instance=ExtResource("12_kln5w")]
 
 [node name="Game Manager" parent="." unique_id=1306400138 instance=ExtResource("11_pjb1j")]
+
+[connection signal="pressed" from="Control/Back Arrow" to="." method="_on_back_arrow_pressed"]
