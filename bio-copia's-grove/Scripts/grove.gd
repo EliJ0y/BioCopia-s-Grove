@@ -7,7 +7,6 @@ var cell_size = Vector2(64, 64)
 var top_left_corner = Vector2(60, 490)
 var grid_columns = 16
 var grid_rows = 3
-var exp 
 
 var show_grid = false:
 	set(value):
@@ -28,8 +27,7 @@ func _ready() -> void:
 
 # Called every frame. 'delta' is the elapsed time since the previous frame.
 func _process(delta: float) -> void:
-	coin_amount.text = str(GameManager.current_coins)
-	exp_bar.set_exp(GameManager.current_exp)
+	coin_amount.text = str(GameManager.total_coins)
 	if item_getting_placed != null:
 		var snapped_position = snap_to_grid(get_global_mouse_position())
 		item_getting_placed.position = snapped_position + (cell_size / 2) - (item_getting_placed.size / 2)
@@ -94,8 +92,3 @@ func confirm_placement(snapped_pos: Vector2):
 
 func _on_back_arrow_pressed() -> void:
 	get_tree().change_scene_to_file("res://Scenes/temp_exp_&_coin_gain.tscn")
-
-
-#exp code
-func show_exp():
-	exp_bar.initiate_health()

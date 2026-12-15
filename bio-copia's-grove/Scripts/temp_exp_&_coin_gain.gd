@@ -19,8 +19,8 @@ func _on_hard_level_pressed() -> void:
 	update_exp_and_coins(exp_gain, coin_gain)
 
 func update_exp_and_coins(exp_gain, coin_gain):
-	GameManager.current_exp += exp_gain
-	GameManager.current_coins += coin_gain
+	GameManager.add_exp(exp_gain)
+	GameManager.total_coins += coin_gain
 
 func _on_back_arrow_pressed() -> void:
 	get_tree().change_scene_to_file("res://Scenes/grove.tscn")

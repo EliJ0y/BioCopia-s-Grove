@@ -1,6 +1,11 @@
 [gd_scene format=3 uid="uid://dojifuisek8ip"]
 
 [ext_resource type="Script" uid="uid://81lucl7jn7q3" path="res://Scripts/game_manager.gd" id="1_oj352"]
+[ext_resource type="Script" uid="uid://dmrkvvpor68o7" path="res://Scripts/exp_levels.gd" id="2_fgdfb"]
+[ext_resource type="Resource" uid="uid://dn8nacyvtjbnb" path="res://Resources/Exp Levels/exp_level_1.tres" id="3_yqty0"]
+[ext_resource type="Resource" uid="uid://damqwoqo15y14" path="res://Resources/Exp Levels/exp_level_2.tres" id="4_71d4j"]
+[ext_resource type="Resource" uid="uid://dftwdj6sru86b" path="res://Resources/Exp Levels/exp_level_3.tres" id="5_efn8y"]
 
 [node name="Game Manager" type="Node2D" unique_id=1306400138]
 script = ExtResource("1_oj352")
+exp_levels = Array[ExtResource("2_fgdfb")]([ExtResource("3_yqty0"), ExtResource("4_71d4j"), ExtResource("5_efn8y")])
