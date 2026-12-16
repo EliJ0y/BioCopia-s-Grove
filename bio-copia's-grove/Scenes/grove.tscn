@@ -127,5 +127,10 @@ offset_bottom = 206.0
 theme_override_font_sizes/font_size = 30
 text = "OK"
 
+[node name="Growth Timer" type="Timer" parent="." unique_id=1631022820]
+wait_time = 5.0
+autostart = true
+
 [connection signal="pressed" from="Control/Back Arrow" to="." method="_on_back_arrow_pressed"]
 [connection signal="pressed" from="Save Warning/OK" to="." method="_on_ok_pressed"]
+[connection signal="timeout" from="Growth Timer" to="." method="_on_growth_timer_timeout"]

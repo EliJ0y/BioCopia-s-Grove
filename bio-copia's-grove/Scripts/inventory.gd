@@ -1,5 +1,6 @@
 extends Control
 
+signal inventory_opened
 signal item_to_place(item: ShopItemsResource)
 
 @onready var grid_container: GridContainer = $NinePatchRect/GridContainer
@@ -18,6 +19,7 @@ func _ready() -> void:
 	update_inventory()
 
 func _on_inventory_icon_pressed() -> void:
+	inventory_opened.emit()
 	$Background.visible = true
 	$NinePatchRect.visible = true
 	$"../Shop".visible = false

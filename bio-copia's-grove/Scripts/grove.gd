@@ -27,6 +27,7 @@ func _ready() -> void:
 	
 	$Shop.item_purchased.connect($Inventory.add_inventory_item)
 	$Shop.item_purchased.connect(GameManager.add_unlocked_item)
+	$Inventory.inventory_opened.connect(cancel_placing)
 	$Inventory.item_to_place.connect(placing_items)
 	load_placed_items()
 
@@ -39,7 +40,7 @@ func _process(delta: float) -> void:
 		item_getting_placed.set_tint(is_valid_position(snapped_position))
 
 func load_placed_items():
-	await  get_tree().process_frame
+	await get_tree().process_frame
 	for entry in GameManager.placed_items:
 		var item = GameManager.get_item(entry["name"])
 		if item == null:
@@ -50,6 +51,9 @@ func load_placed_items():
 		node.set_item_texture(item)
 		node.position = top_left_corner + Vector2(cell) * cell_size + cell_size / 2 - node.size / 2
 		node.item_placed()
+		if not entry.has("planted_at_time"):
+			entry["planted_at_time"] = GameManager.get_time_now()
+		node.start_growing(float(entry["planted_at_time"]))
 		already_filled_cells[cell] = node
 
 func _draw():
@@ -93,19 +97,32 @@ func placing_items(item: ShopItemsResource):
 func _unhandled_input(event: InputEvent) -> void:
 	if item_getting_placed == null:
 		return
+	if event.is_action_pressed("ui_cancel"):
+		cancel_placing()
+		return
 	#checks for the left click and if it's a valid position
 	if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
 		var snapped_pos = snap_to_grid(get_global_mouse_position())
 		if is_valid_position(snapped_pos):
 			confirm_placement(snapped_pos)
 
+func cancel_placing():
+	if item_getting_placed == null:
+		return
+	item_getting_placed.queue_free()
+	item_getting_placed = null
+	item_to_be_placed = null
+	show_grid = false
+
 func confirm_placement(snapped_pos: Vector2):
 	#mark that the cell is now filled
 	var cell = get_cell(snapped_pos)
 	already_filled_cells[cell] = item_getting_placed
-	GameManager.placed_items.append({"name": item_to_be_placed.item_name, "x": cell.x, "y": cell.y})
+	var planted_at_time = GameManager.get_time_now()
+	GameManager.placed_items.append({"name": item_to_be_placed.item_name, "x": cell.x, "y": cell.y, "planted_at_time": planted_at_time})
 	#the func from placed_item scene
 	item_getting_placed.item_placed()
+	item_getting_placed.start_growing(planted_at_time)
 	$Inventory.remove_placed_item(item_to_be_placed)
 	item_getting_placed = null
 	item_to_be_placed = null
@@ -117,3 +134,7 @@ func _on_back_arrow_pressed() -> void:
 
 func _on_ok_pressed() -> void:
 	$"Save Warning".hide()
+
+func _on_growth_timer_timeout() -> void:
+	for node in already_filled_cells.values():
+		node.update_growth()

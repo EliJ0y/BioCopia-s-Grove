@@ -92,6 +92,7 @@ func _notification(what: int) -> void:
 	if what == NOTIFICATION_WM_CLOSE_REQUEST:
 		save_game()
 
+
 func add_unlocked_item(unlocked_item: ShopItemsResource):
 	if not unlocked_items.has(unlocked_item.item_name):
 		unlocked_items.append(unlocked_item.item_name)
@@ -105,3 +106,19 @@ func add_exp(amount: int):
 	while current_exp >= get_exp_needed(current_exp_level):
 		current_exp -= get_exp_needed(current_exp_level)
 		current_exp_level += 1
+
+
+func get_time_now() -> float:
+	return Time.get_unix_time_from_system()
+
+func get_growth_stage(item: ShopItemsResource, planted_at_time: float):
+	var stage_count = item.growth_stage_textures.size()
+	if stage_count == 0:
+		return -1
+	if not item.growable or item.grow_duration <= 0.0:
+		return stage_count - 1
+	var elapsed_time = max(0.0, get_time_now() - planted_at_time)
+	var fraction = elapsed_time / item.grow_duration
+	if fraction >= 1.0:
+		return stage_count - 1
+	return int(fraction * (stage_count - 1))
