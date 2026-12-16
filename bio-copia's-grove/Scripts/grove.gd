@@ -51,6 +51,7 @@ func load_placed_items():
 		node.set_item_texture(item)
 		node.position = top_left_corner + Vector2(cell) * cell_size + cell_size / 2 - node.size / 2
 		node.item_placed()
+		node.saved_entry = entry
 		if not entry.has("planted_at_time"):
 			entry["planted_at_time"] = GameManager.get_time_now()
 		node.start_growing(float(entry["planted_at_time"]))
@@ -119,7 +120,14 @@ func confirm_placement(snapped_pos: Vector2):
 	var cell = get_cell(snapped_pos)
 	already_filled_cells[cell] = item_getting_placed
 	var planted_at_time = GameManager.get_time_now()
-	GameManager.placed_items.append({"name": item_to_be_placed.item_name, "x": cell.x, "y": cell.y, "planted_at_time": planted_at_time})
+	var entry = {
+		"name": item_to_be_placed.item_name, 
+		"x": cell.x, 
+		"y": cell.y, 
+		"planted_at_time": planted_at_time
+	}
+	GameManager.placed_items.append(entry)
+	item_getting_placed.saved_entry = entry
 	#the func from placed_item scene
 	item_getting_placed.item_placed()
 	item_getting_placed.start_growing(planted_at_time)

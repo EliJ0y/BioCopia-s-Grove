@@ -6,6 +6,7 @@ const shops = [
 	preload("res://Resources/Animals Shop/animals_shop_items.tres")
 ]
 
+var lifetime_exp: int
 var current_exp_level = 1
 var displayed_exp_level: int = 1
 var current_exp: int = 0
@@ -24,6 +25,8 @@ var item_lookup = {}
 var save_may_fail = false
 var save_warning_shown = false
 
+var exp_for_speedup_per_second = 0.5
+
 
 func _ready() -> void:
 	if OS.has_feature("web") and not OS.is_userfs_persistent():
@@ -40,6 +43,7 @@ func get_item(item_name: String) -> ShopItemsResource:
 func save_game():
 	var data = {
 		"save": 1,
+		"lifetime_exp": lifetime_exp,
 		"level": current_exp_level,
 		"displayed_exp_level": displayed_exp_level,
 		"exp": current_exp,
@@ -64,6 +68,7 @@ func load_game():
 	if typeof(data) != TYPE_DICTIONARY:
 		return
 	
+	lifetime_exp = int(data.get("lifetime_exp", 0))
 	current_exp_level = int(data.get("level", 1))
 	displayed_exp_level = int(data.get("displayed_exp_level", 1))
 	current_exp = int(data.get("exp", 0))
@@ -74,6 +79,7 @@ func load_game():
 	placed_items.assign(data.get("placed_items", []))
 
 func reset_game():
+	lifetime_exp = 0
 	current_exp_level = 1
 	displayed_exp_level = 1
 	current_exp = 0
@@ -102,6 +108,7 @@ func get_exp_needed(level: int) -> int:
 	return snappedi(base_exp + exp_growth * pow(level, 1.5), 50)
 
 func add_exp(amount: int):
+	lifetime_exp += amount
 	current_exp += amount
 	while current_exp >= get_exp_needed(current_exp_level):
 		current_exp -= get_exp_needed(current_exp_level)
@@ -122,3 +129,19 @@ func get_growth_stage(item: ShopItemsResource, planted_at_time: float):
 	if fraction >= 1.0:
 		return stage_count - 1
 	return int(fraction * (stage_count - 1))
+
+
+func calculate_speedup_cost(item: ShopItemsResource, planted_at_time: float) -> int:
+	var last_stage = item.growth_stage_textures.size() - 1
+	if last_stage <= 0:
+		return 0
+	var stage = get_growth_stage(item, planted_at_time)
+	var remaining_fraction = float(last_stage - stage) / last_stage
+	return ceili(item.grow_duration * exp_for_speedup_per_second * remaining_fraction)
+
+func spend_exp_for_speedup(amount: int) -> bool:
+	if lifetime_exp < amount:
+		return false
+	else:
+		lifetime_exp -= amount
+		return true

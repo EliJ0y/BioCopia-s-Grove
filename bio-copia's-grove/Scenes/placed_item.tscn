@@ -1,6 +1,10 @@
 [gd_scene format=3 uid="uid://duyp5u7fse2if"]
 
 [ext_resource type="Script" uid="uid://djwfbg3u5ngvq" path="res://Scripts/placed_item.gd" id="1_dov0a"]
+[ext_resource type="Texture2D" uid="uid://buqiwrbqubjuh" path="res://Assets/Shop Slot Background.PNG" id="2_r3b3j"]
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_n01f5"]
+texture = ExtResource("2_r3b3j")
 
 [node name="Placed Item" type="TextureButton" unique_id=1876595174]
 offset_right = 64.0
@@ -8,3 +12,104 @@ offset_bottom = 64.0
 ignore_texture_size = true
 stretch_mode = 4
 script = ExtResource("1_dov0a")
+
+[node name="Panel" type="Panel" parent="." unique_id=2027277819]
+visible = false
+z_index = 1
+layout_mode = 1
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -223.0
+offset_top = -229.0
+offset_right = 224.0
+offset_bottom = -75.0
+grow_horizontal = 2
+grow_vertical = 0
+theme_override_styles/panel = SubResource("StyleBoxTexture_n01f5")
+
+[node name="Spend EXP?" type="Label" parent="Panel" unique_id=1573256115]
+layout_mode = 1
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -180.5
+offset_top = 11.0
+offset_right = 181.5
+offset_bottom = 45.0
+grow_horizontal = 2
+theme_override_colors/font_color = Color(0, 0, 0, 1)
+theme_override_font_sizes/font_size = 24
+text = "Spend EXP to speed up growth?"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="EXP Needed" type="Label" parent="Panel" unique_id=1111647991]
+custom_minimum_size = Vector2(196, 26)
+custom_maximum_size = Vector2(196, 26)
+layout_mode = 1
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -203.5
+offset_top = 54.0
+offset_right = -7.5
+offset_bottom = 80.0
+grow_horizontal = 2
+theme_override_colors/font_color = Color(0, 0, 0, 1)
+theme_override_font_sizes/font_size = 18
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="EXP Available" type="Label" parent="Panel" unique_id=403756472]
+custom_minimum_size = Vector2(196, 26)
+custom_maximum_size = Vector2(196, 26)
+layout_mode = 1
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = 12.5
+offset_top = 54.0
+offset_right = 208.5
+offset_bottom = 80.0
+grow_horizontal = 2
+theme_override_colors/font_color = Color(0, 0, 0, 1)
+theme_override_font_sizes/font_size = 18
+
+[node name="Yes" type="Button" parent="Panel" unique_id=1457387753]
+layout_mode = 1
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -95.5
+offset_top = -56.0
+offset_right = -41.5
+offset_bottom = -14.0
+grow_horizontal = 2
+grow_vertical = 0
+theme_override_font_sizes/font_size = 24
+text = "Yes"
+
+[node name="No" type="Button" parent="Panel" unique_id=1846192275]
+layout_mode = 1
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = 41.5
+offset_top = -56.0
+offset_right = 89.5
+offset_bottom = -14.0
+grow_horizontal = 2
+grow_vertical = 0
+theme_override_font_sizes/font_size = 24
+text = "No"
+
+[connection signal="pressed" from="." to="." method="_on_pressed"]
+[connection signal="pressed" from="Panel/Yes" to="." method="_on_yes_pressed"]
+[connection signal="pressed" from="Panel/No" to="." method="_on_no_pressed"]
