@@ -11,6 +11,11 @@ var inventory_items: Array[ShopItemsResource] = []
 func _ready() -> void:
 	for slot in inventory_slots:
 		slot.item_to_place.connect(slot_item_to_place)
+	for item_name in GameManager.inventory_items:
+		var item = GameManager.get_item(item_name)
+		if item != null:
+			inventory_items.append(item)
+	update_inventory()
 
 func _on_inventory_icon_pressed() -> void:
 	$Background.visible = true
@@ -30,7 +35,9 @@ func _on_back_arrow_pressed() -> void:
 
 func add_inventory_item(item: ShopItemsResource):
 	inventory_items.append(item)
+	GameManager.inventory_items.append(item.item_name)
 	update_inventory()
+	GameManager.save_game()
 
 func update_inventory():
 	for i in inventory_slots.size():
@@ -53,4 +60,5 @@ func slot_item_to_place(item: ShopItemsResource):
 
 func remove_placed_item(item: ShopItemsResource):
 	inventory_items.erase(item)
+	GameManager.inventory_items.erase(item.item_name)
 	update_inventory()

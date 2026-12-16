@@ -97,4 +97,35 @@ vertical_alignment = 1
 
 [node name="Game Manager" parent="." unique_id=1306400138 instance=ExtResource("11_pjb1j")]
 
+[node name="Save Warning" type="Panel" parent="." unique_id=310163578]
+visible = false
+offset_left = 395.0
+offset_top = 315.0
+offset_right = 921.0
+offset_bottom = 537.0
+
+[node name="Label" type="Label" parent="Save Warning" unique_id=1732441560]
+custom_minimum_size = Vector2(494, 132)
+custom_maximum_size = Vector2(494, 132)
+layout_mode = 0
+offset_left = 18.0
+offset_top = 15.0
+offset_right = 512.0
+offset_bottom = 64.0
+theme_override_font_sizes/font_size = 30
+text = "Careful! Your browser is blocking saving, so progress will be lost when you close this tab."
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 3
+
+[node name="OK" type="Button" parent="Save Warning" unique_id=811171196]
+layout_mode = 0
+offset_left = 246.0
+offset_top = 156.0
+offset_right = 297.0
+offset_bottom = 206.0
+theme_override_font_sizes/font_size = 30
+text = "OK"
+
 [connection signal="pressed" from="Control/Back Arrow" to="." method="_on_back_arrow_pressed"]
+[connection signal="pressed" from="Save Warning/OK" to="." method="_on_ok_pressed"]

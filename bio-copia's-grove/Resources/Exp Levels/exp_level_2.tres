@@ -1,9 +1,0 @@
-[gd_resource type="Resource" script_class="ExpLevelsResource" format=3 uid="uid://damqwoqo15y14"]
-
-[ext_resource type="Script" uid="uid://dmrkvvpor68o7" path="res://Scripts/exp_levels.gd" id="1_fr2w0"]
-
-[resource]
-script = ExtResource("1_fr2w0")
-exp_level = 2
-exp_needed = 150
-metadata/_custom_type_script = "uid://dmrkvvpor68o7"

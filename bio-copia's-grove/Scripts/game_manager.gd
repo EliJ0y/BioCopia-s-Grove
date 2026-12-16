@@ -1,27 +1,107 @@
 extends Node
 
-@export var exp_levels: Array[ExpLevelsResource]
+const save_path = "user://savegame.json"
+const shops = [
+	preload("res://Resources/Plants Shop/plants_shop_items.tres"),
+	preload("res://Resources/Animals Shop/animals_shop_items.tres")
+]
 
 var current_exp_level = 1
-var total_exp: int = 0
+var displayed_exp_level: int = 1
+var current_exp: int = 0
 var displayed_exp: int = 0
-var displayed_level: int = 1
+var base_exp = 100
+var exp_growth = 100
+var exp_curve = 1.5
 var total_coins: int = 200
 
 var unlocked_items: Array[String]
+var inventory_items: Array[String]
+var placed_items: Array[Dictionary]
+
+var item_lookup = {}
+
+var save_may_fail = false
+var save_warning_shown = false
+
+
+func _ready() -> void:
+	if OS.has_feature("web") and not OS.is_userfs_persistent():
+		save_may_fail = true
+	
+	for shop in shops:
+		for item in shop.items_array:
+			item_lookup[item.item_name]= item
+	load_game()
+
+func get_item(item_name: String) -> ShopItemsResource:
+	return item_lookup.get(item_name)
+
+func save_game():
+	var data = {
+		"save": 1,
+		"level": current_exp_level,
+		"displayed_exp_level": displayed_exp_level,
+		"exp": current_exp,
+		"displayed_exp": displayed_exp,
+		"coins": total_coins,
+		"unlocked_items": unlocked_items,
+		"inventory": inventory_items,
+		"placed_items": placed_items
+	}
+	
+	var file = FileAccess.open(save_path, FileAccess.WRITE)
+	if file == null:
+		push_error("Could not open save file " + str(FileAccess.get_open_error()))
+		return
+	file.store_string(JSON.stringify(data))
+
+func load_game():
+	if not FileAccess.file_exists(save_path):
+		return
+	var file = FileAccess.open(save_path, FileAccess.READ)
+	var data = JSON.parse_string(file.get_as_text())
+	if typeof(data) != TYPE_DICTIONARY:
+		return
+	
+	current_exp_level = int(data.get("level", 1))
+	displayed_exp_level = int(data.get("displayed_exp_level", 1))
+	current_exp = int(data.get("exp", 0))
+	displayed_exp = int(data.get("displayed_exp", 0))
+	total_coins = int(data.get("coins", 200))
+	unlocked_items.assign(data.get("unlocked_items", []))
+	inventory_items.assign(data.get("inventory", []))
+	placed_items.assign(data.get("placed_items", []))
+
+func reset_game():
+	current_exp_level = 1
+	displayed_exp_level = 1
+	current_exp = 0
+	displayed_exp = 0
+	total_coins = 200
+	unlocked_items.clear()
+	inventory_items.clear()
+	placed_items.clear()
+	
+	if FileAccess.file_exists(save_path):
+		DirAccess.remove_absolute(save_path)
+	get_tree().reload_current_scene()
+
+#saves the game when player closes the window
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_WM_CLOSE_REQUEST:
+		save_game()
 
 func add_unlocked_item(unlocked_item: ShopItemsResource):
 	if not unlocked_items.has(unlocked_item.item_name):
 		unlocked_items.append(unlocked_item.item_name)
+	save_game()
 
 func get_exp_needed(level: int) -> int:
-	for entry in exp_levels:
-		if entry.exp_level == level:
-			return entry.exp_needed
-	return 0
+	return snappedi(base_exp + exp_growth * pow(level, 1.5), 50)
 
 func add_exp(amount: int):
-	total_exp += amount
-	while total_exp >= get_exp_needed(current_exp_level) and get_exp_needed(current_exp_level + 1) > 0:
-		total_exp -= get_exp_needed(current_exp_level)
+	current_exp += amount
+	while current_exp >= get_exp_needed(current_exp_level):
+		current_exp -= get_exp_needed(current_exp_level)
 		current_exp_level += 1

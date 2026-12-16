@@ -21,9 +21,14 @@ var already_filled_cells = {}
 
 # Called when the node enters the scene tree for the first time.
 func _ready() -> void:
+	if GameManager.save_may_fail and not GameManager.save_warning_shown:
+		$"Save Warning".show()
+		GameManager.save_warning_shown = true
+	
 	$Shop.item_purchased.connect($Inventory.add_inventory_item)
 	$Shop.item_purchased.connect(GameManager.add_unlocked_item)
 	$Inventory.item_to_place.connect(placing_items)
+	load_placed_items()
 
 # Called every frame. 'delta' is the elapsed time since the previous frame.
 func _process(delta: float) -> void:
@@ -32,6 +37,20 @@ func _process(delta: float) -> void:
 		var snapped_position = snap_to_grid(get_global_mouse_position())
 		item_getting_placed.position = snapped_position + (cell_size / 2) - (item_getting_placed.size / 2)
 		item_getting_placed.set_tint(is_valid_position(snapped_position))
+
+func load_placed_items():
+	await  get_tree().process_frame
+	for entry in GameManager.placed_items:
+		var item = GameManager.get_item(entry["name"])
+		if item == null:
+			continue
+		var cell = Vector2i(int(entry["x"]), int(entry["y"]))
+		var node = placed_item_scene.instantiate()
+		$"Placed Items".add_child(node)
+		node.set_item_texture(item)
+		node.position = top_left_corner + Vector2(cell) * cell_size + cell_size / 2 - node.size / 2
+		node.item_placed()
+		already_filled_cells[cell] = node
 
 func _draw():
 	if !show_grid:
@@ -82,13 +101,19 @@ func _unhandled_input(event: InputEvent) -> void:
 
 func confirm_placement(snapped_pos: Vector2):
 	#mark that the cell is now filled
-	already_filled_cells[get_cell(snapped_pos)] = item_getting_placed
+	var cell = get_cell(snapped_pos)
+	already_filled_cells[cell] = item_getting_placed
+	GameManager.placed_items.append({"name": item_to_be_placed.item_name, "x": cell.x, "y": cell.y})
 	#the func from placed_item scene
 	item_getting_placed.item_placed()
 	$Inventory.remove_placed_item(item_to_be_placed)
 	item_getting_placed = null
 	item_to_be_placed = null
 	show_grid = false
+	GameManager.save_game()
 
 func _on_back_arrow_pressed() -> void:
 	get_tree().change_scene_to_file("res://Scenes/temp_exp_&_coin_gain.tscn")
+
+func _on_ok_pressed() -> void:
+	$"Save Warning".hide()

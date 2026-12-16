@@ -9,8 +9,8 @@ func get_shop_item(item: ShopItemsResource):
 	$"Info Panel".visible = false
 
 func _on_buy_bg_pressed() -> void:
-	if GameManager.current_coins > shop_item.item_cost:
-		GameManager.current_coins -= shop_item.item_cost
+	if GameManager.total_coins > shop_item.item_cost:
+		GameManager.total_coins -= shop_item.item_cost
 		item_purchased.emit(shop_item)
 
 func _on_info_icon_pressed() -> void:

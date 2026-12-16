@@ -45,7 +45,38 @@ scale = Vector2(0.5, 0.5)
 texture_normal = ExtResource("3_6dhuk")
 flip_h = true
 
+[node name="Wipe Data Button" type="Button" parent="." unique_id=442281217]
+offset_left = 8.0
+offset_top = 662.0
+offset_right = 193.0
+offset_bottom = 712.0
+theme_override_font_sizes/font_size = 30
+text = "Wipe Data?"
+
+[node name="Yes" type="Button" parent="Wipe Data Button" unique_id=681487179]
+visible = false
+layout_mode = 0
+offset_left = 16.0
+offset_top = -65.0
+offset_right = 74.0
+offset_bottom = -15.0
+theme_override_font_sizes/font_size = 30
+text = "Yes"
+
+[node name="No" type="Button" parent="Wipe Data Button" unique_id=1600867835]
+visible = false
+layout_mode = 0
+offset_left = 110.0
+offset_top = -65.0
+offset_right = 168.0
+offset_bottom = -15.0
+theme_override_font_sizes/font_size = 30
+text = "No"
+
 [connection signal="pressed" from="Easy Level" to="." method="_on_easy_level_pressed"]
 [connection signal="pressed" from="Normal Level" to="." method="_on_normal_level_pressed"]
 [connection signal="pressed" from="Hard Level" to="." method="_on_hard_level_pressed"]
 [connection signal="pressed" from="Back Arrow" to="." method="_on_back_arrow_pressed"]
+[connection signal="pressed" from="Wipe Data Button" to="." method="_on_wipe_data_button_pressed"]
+[connection signal="pressed" from="Wipe Data Button/Yes" to="." method="_on_yes_pressed"]
+[connection signal="pressed" from="Wipe Data Button/No" to="." method="_on_no_pressed"]
