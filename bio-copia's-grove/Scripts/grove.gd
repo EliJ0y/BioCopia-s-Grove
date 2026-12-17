@@ -2,6 +2,8 @@ extends Node2D
 
 @onready var coin_amount: Label = $"Control/Coins/Coin Amount"
 @onready var exp_bar: ProgressBar = $"Exp Bar"
+@onready var wellbeing_rating: Label = $"Control/Wellbeing Rating"
+
 
 var cell_size = Vector2(64, 64)
 var top_left_corner = Vector2(60, 490)
@@ -24,7 +26,6 @@ func _ready() -> void:
 	if GameManager.save_may_fail and not GameManager.save_warning_shown:
 		$"Save Warning".show()
 		GameManager.save_warning_shown = true
-	
 	$Shop.item_purchased.connect($Inventory.add_inventory_item)
 	$Shop.item_purchased.connect(GameManager.add_unlocked_item)
 	$Inventory.inventory_opened.connect(cancel_placing)
@@ -34,6 +35,7 @@ func _ready() -> void:
 # Called every frame. 'delta' is the elapsed time since the previous frame.
 func _process(delta: float) -> void:
 	coin_amount.text = str(GameManager.total_coins)
+	$"Control/Wellbeing Rating".text = "Wellbeing: " + str(int(GameManager.wellbeing_rating))
 	if item_getting_placed != null:
 		var snapped_position = snap_to_grid(get_global_mouse_position())
 		item_getting_placed.position = snapped_position + (cell_size / 2) - (item_getting_placed.size / 2)
@@ -128,6 +130,8 @@ func confirm_placement(snapped_pos: Vector2):
 		"planted_at_time": planted_at_time
 	}
 	GameManager.placed_items.append(entry)
+	if item_to_be_placed.growable:
+		GameManager.update_aesthetics_and_plant_numbers(item_to_be_placed)
 	item_getting_placed.saved_entry = entry
 	item_getting_placed.harvest_food_requested.connect(on_harvest_food_requested)
 	#the func from placed_item scene

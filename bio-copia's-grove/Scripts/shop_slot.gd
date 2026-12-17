@@ -16,7 +16,7 @@ func update_lock():
 		$"Locked/Levels Needed".text = "Play " + str(remaning_levels) + " more levels to unlock"
 
 func _on_buy_bg_pressed() -> void:
-	if GameManager.total_coins > shop_item.item_cost:
+	if GameManager.total_coins >= shop_item.item_cost:
 		GameManager.total_coins -= shop_item.item_cost
 		item_purchased.emit(shop_item)
 

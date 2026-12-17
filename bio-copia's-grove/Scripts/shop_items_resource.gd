@@ -15,3 +15,4 @@ class_name ShopItemsResource
 @export var food_growth_stage_textures: Array[Texture2D]
 @export var food_item: ShopItemsResource
 @export var food_regrow_cost: int
+@export var aesthetics_rating: int

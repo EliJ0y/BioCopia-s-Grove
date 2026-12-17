@@ -29,6 +29,12 @@ var currently_open_panel = null
 
 var exp_for_speedup_per_second = 0.5
 
+var wellbeing_rating = 0
+var total_aesthetics = 0
+var number_of_plants = 0
+var number_of_unique_plants = 0
+var unique_plants: Array[ShopItemsResource]
+
 
 func _ready() -> void:
 	if OS.has_feature("web") and not OS.is_userfs_persistent():
@@ -56,7 +62,12 @@ func save_game():
 		"coins": total_coins,
 		"unlocked_items": unlocked_items,
 		"inventory": inventory_items,
-		"placed_items": placed_items
+		"placed_items": placed_items,
+		"wellbeing_rating": wellbeing_rating,
+		"total_aesthetics": total_aesthetics,
+		"number_of_plants": number_of_plants,
+		"number_of_unique_plants": number_of_unique_plants,
+		"unique_plants": unique_plants
 	}
 	
 	var file = FileAccess.open(save_path, FileAccess.WRITE)
@@ -83,6 +94,11 @@ func load_game():
 	unlocked_items.assign(data.get("unlocked_items", []))
 	inventory_items.assign(data.get("inventory", []))
 	placed_items.assign(data.get("placed_items", []))
+	wellbeing_rating = int(data.get("wellbeing_rating", 0))
+	total_aesthetics = int(data.get("total_aesthetics", 0))
+	number_of_plants = int(data.get("number_of_plants", 0))
+	number_of_unique_plants = int(data.get("number_of_unique_plants", 0))
+	unique_plants.assign(data.get("unique_plants", []))
 
 func reset_game():
 	levels_played = 0
@@ -95,6 +111,11 @@ func reset_game():
 	unlocked_items.clear()
 	inventory_items.clear()
 	placed_items.clear()
+	wellbeing_rating = 0
+	total_aesthetics = 0
+	number_of_plants = 0
+	number_of_unique_plants = 0
+	unique_plants.clear()
 	
 	if FileAccess.file_exists(save_path):
 		DirAccess.remove_absolute(save_path)
@@ -154,3 +175,19 @@ func spend_exp_for_speedup(amount: int) -> bool:
 	else:
 		lifetime_exp -= amount
 		return true
+
+func update_aesthetics_and_plant_numbers(plant: ShopItemsResource):
+	total_aesthetics += plant.aesthetics_rating
+	number_of_plants += 1
+	if not GameManager.unique_plants.has(plant):
+		number_of_unique_plants += 1
+		GameManager.unique_plants.append(plant)
+	calculate_wellbeing_rating()
+
+func calculate_wellbeing_rating():
+	wellbeing_rating = maxi(total_aesthetics,
+		roundi(
+		total_aesthetics * 
+		(float(number_of_plants) / 5.0 * 0.01 * total_aesthetics) *
+		(float(number_of_unique_plants) / 2.0 * 0.05 * total_aesthetics) 
+		))

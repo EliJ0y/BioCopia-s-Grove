@@ -87,6 +87,17 @@ text = "200"
 horizontal_alignment = 2
 vertical_alignment = 1
 
+[node name="Wellbeing Rating" type="Label" parent="Control" unique_id=1057925483]
+custom_minimum_size = Vector2(380, 70)
+layout_mode = 0
+offset_left = 885.0
+offset_top = 640.0
+offset_right = 1265.0
+offset_bottom = 710.0
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 12
+theme_override_font_sizes/font_size = 50
+
 [node name="Exp Bar" parent="." unique_id=1332261673 instance=ExtResource("7_pjb1j")]
 
 [node name="Shop" parent="." unique_id=568597562 instance=ExtResource("10_uqjfs")]
