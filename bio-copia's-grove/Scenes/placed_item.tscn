@@ -23,12 +23,27 @@ anchor_top = 1.0
 anchor_right = 0.5
 anchor_bottom = 1.0
 offset_left = -223.0
-offset_top = -229.0
+offset_top = -275.0
 offset_right = 224.0
 offset_bottom = -75.0
 grow_horizontal = 2
 grow_vertical = 0
 theme_override_styles/panel = SubResource("StyleBoxTexture_n01f5")
+
+[node name="Time left to grow" type="Label" parent="Panel" unique_id=1641363298]
+layout_mode = 1
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -180.5
+offset_top = 16.0
+offset_right = 181.5
+offset_bottom = 50.0
+grow_horizontal = 2
+theme_override_colors/font_color = Color(0, 0, 0, 1)
+theme_override_font_sizes/font_size = 24
+horizontal_alignment = 1
+vertical_alignment = 1
 
 [node name="Spend EXP?" type="Label" parent="Panel" unique_id=1573256115]
 layout_mode = 1
@@ -36,9 +51,9 @@ anchors_preset = 5
 anchor_left = 0.5
 anchor_right = 0.5
 offset_left = -180.5
-offset_top = 11.0
+offset_top = 62.0
 offset_right = 181.5
-offset_bottom = 45.0
+offset_bottom = 96.0
 grow_horizontal = 2
 theme_override_colors/font_color = Color(0, 0, 0, 1)
 theme_override_font_sizes/font_size = 24
@@ -54,9 +69,9 @@ anchors_preset = 5
 anchor_left = 0.5
 anchor_right = 0.5
 offset_left = -203.5
-offset_top = 54.0
+offset_top = 99.0
 offset_right = -7.5
-offset_bottom = 80.0
+offset_bottom = 125.0
 grow_horizontal = 2
 theme_override_colors/font_color = Color(0, 0, 0, 1)
 theme_override_font_sizes/font_size = 18
@@ -71,12 +86,14 @@ anchors_preset = 5
 anchor_left = 0.5
 anchor_right = 0.5
 offset_left = 12.5
-offset_top = 54.0
+offset_top = 99.0
 offset_right = 208.5
-offset_bottom = 80.0
+offset_bottom = 125.0
 grow_horizontal = 2
 theme_override_colors/font_color = Color(0, 0, 0, 1)
 theme_override_font_sizes/font_size = 18
+horizontal_alignment = 1
+vertical_alignment = 1
 
 [node name="Yes" type="Button" parent="Panel" unique_id=1457387753]
 layout_mode = 1
@@ -110,6 +127,24 @@ grow_vertical = 0
 theme_override_font_sizes/font_size = 24
 text = "No"
 
+[node name="Close" type="Button" parent="Panel" unique_id=871245524]
+visible = false
+layout_mode = 1
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -37.5
+offset_top = -56.0
+offset_right = 37.5
+offset_bottom = -14.0
+grow_horizontal = 2
+grow_vertical = 0
+theme_override_font_sizes/font_size = 24
+text = "Close"
+
 [connection signal="pressed" from="." to="." method="_on_pressed"]
 [connection signal="pressed" from="Panel/Yes" to="." method="_on_yes_pressed"]
 [connection signal="pressed" from="Panel/No" to="." method="_on_no_pressed"]
+[connection signal="pressed" from="Panel/Close" to="." method="_on_close_pressed"]

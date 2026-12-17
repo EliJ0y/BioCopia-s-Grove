@@ -52,6 +52,7 @@ func load_placed_items():
 		node.position = top_left_corner + Vector2(cell) * cell_size + cell_size / 2 - node.size / 2
 		node.item_placed()
 		node.saved_entry = entry
+		node.harvest_food_requested.connect(on_harvest_food_requested)
 		if not entry.has("planted_at_time"):
 			entry["planted_at_time"] = GameManager.get_time_now()
 		node.start_growing(float(entry["planted_at_time"]))
@@ -128,6 +129,7 @@ func confirm_placement(snapped_pos: Vector2):
 	}
 	GameManager.placed_items.append(entry)
 	item_getting_placed.saved_entry = entry
+	item_getting_placed.harvest_food_requested.connect(on_harvest_food_requested)
 	#the func from placed_item scene
 	item_getting_placed.item_placed()
 	item_getting_placed.start_growing(planted_at_time)
@@ -136,6 +138,16 @@ func confirm_placement(snapped_pos: Vector2):
 	item_to_be_placed = null
 	show_grid = false
 	GameManager.save_game()
+
+func on_harvest_food_requested(plant):
+	var food = plant.item_being_placed.food_item
+	if food == null:
+		return
+	if not $Inventory.has_free_slot():
+		plant.get_node("Panel/Spend EXP?").text = "Inventory Full!"
+	else:
+		$Inventory.add_inventory_item(food)
+		plant.harvest_food()
 
 func _on_back_arrow_pressed() -> void:
 	get_tree().change_scene_to_file("res://Scenes/temp_exp_&_coin_gain.tscn")

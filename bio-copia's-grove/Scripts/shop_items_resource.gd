@@ -8,3 +8,8 @@ class_name ShopItemsResource
 @export var growable: bool
 @export var grow_duration: float
 @export var growth_stage_textures: Array[Texture2D]
+@export var food_growable: bool
+@export var food_grow_duration: float
+@export var food_growth_stage_textures: Array[Texture2D]
+@export var food_item: ShopItemsResource
+@export var food_regrow_cost: int

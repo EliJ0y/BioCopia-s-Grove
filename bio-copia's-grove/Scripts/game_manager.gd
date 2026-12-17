@@ -24,6 +24,7 @@ var item_lookup = {}
 
 var save_may_fail = false
 var save_warning_shown = false
+var currently_open_panel = null
 
 var exp_for_speedup_per_second = 0.5
 
@@ -34,7 +35,9 @@ func _ready() -> void:
 	
 	for shop in shops:
 		for item in shop.items_array:
-			item_lookup[item.item_name]= item
+			item_lookup[item.item_name] = item
+			if item.food_item != null:
+				item_lookup[item.food_item.item_name] = item.food_item
 	load_game()
 
 func get_item(item_name: String) -> ShopItemsResource:
@@ -118,26 +121,25 @@ func add_exp(amount: int):
 func get_time_now() -> float:
 	return Time.get_unix_time_from_system()
 
-func get_growth_stage(item: ShopItemsResource, planted_at_time: float):
-	var stage_count = item.growth_stage_textures.size()
-	if stage_count == 0:
+func get_stage(texture_count: int, grow_duration: float, started_at_time: float) -> int:
+	if texture_count == 0:
 		return -1
-	if not item.growable or item.grow_duration <= 0.0:
-		return stage_count - 1
-	var elapsed_time = max(0.0, get_time_now() - planted_at_time)
-	var fraction = elapsed_time / item.grow_duration
+	if grow_duration <= 0.0:
+		return texture_count - 1
+	var elapsed = max(0.0, get_time_now() - started_at_time)
+	var fraction = elapsed / grow_duration
 	if fraction >= 1.0:
-		return stage_count - 1
-	return int(fraction * (stage_count - 1))
+		return texture_count - 1
+	return int(fraction * (texture_count - 1))
 
 
-func calculate_speedup_cost(item: ShopItemsResource, planted_at_time: float) -> int:
-	var last_stage = item.growth_stage_textures.size() - 1
+func calculate_speedup_cost(texture_count: int, grow_duration: float, started_at_time: float) -> int:
+	var last_stage = texture_count - 1
 	if last_stage <= 0:
 		return 0
-	var stage = get_growth_stage(item, planted_at_time)
+	var stage = get_stage(texture_count, grow_duration, started_at_time)
 	var remaining_fraction = float(last_stage - stage) / last_stage
-	return ceili(item.grow_duration * exp_for_speedup_per_second * remaining_fraction)
+	return ceili(grow_duration * exp_for_speedup_per_second * remaining_fraction)
 
 func spend_exp_for_speedup(amount: int) -> bool:
 	if lifetime_exp < amount:

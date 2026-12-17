@@ -41,6 +41,9 @@ func add_inventory_item(item: ShopItemsResource):
 	update_inventory()
 	GameManager.save_game()
 
+func has_free_slot() -> bool:
+	return inventory_items.size() < inventory_slots.size()
+
 func update_inventory():
 	for i in inventory_slots.size():
 		var slot = inventory_slots[i]
