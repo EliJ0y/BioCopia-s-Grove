@@ -6,8 +6,10 @@
 [ext_resource type="Resource" uid="uid://csr4p7g2qbmly" path="res://Resources/Plants Shop/shop_daisy.tres" id="3_cwyv5"]
 [ext_resource type="Script" uid="uid://rgqrdub2psjm" path="res://Scripts/shop_arrays_resource.gd" id="4_c2q5q"]
 [ext_resource type="Resource" uid="uid://cyipuiiydrcax" path="res://Resources/Plants Shop/shop_coconut_tree.tres" id="5_c2q5q"]
+[ext_resource type="Resource" uid="uid://d28b367bccl7q" path="res://Resources/Plants Shop/shop_rose.tres" id="6_r3q43"]
+[ext_resource type="Resource" uid="uid://x00axar74hxs" path="res://Resources/Plants Shop/shop_marigold.tres" id="7_5lbjj"]
 
 [resource]
 script = ExtResource("4_c2q5q")
-items_array = Array[ExtResource("1_cwyv5")]([ExtResource("1_qajwv"), ExtResource("2_8syuy"), ExtResource("3_cwyv5"), ExtResource("5_c2q5q"), ExtResource("3_cwyv5"), ExtResource("2_8syuy"), ExtResource("3_cwyv5"), ExtResource("5_c2q5q"), ExtResource("1_qajwv")])
+items_array = Array[ExtResource("1_cwyv5")]([ExtResource("1_qajwv"), ExtResource("2_8syuy"), ExtResource("3_cwyv5"), ExtResource("6_r3q43"), ExtResource("7_5lbjj"), ExtResource("5_c2q5q"), ExtResource("3_cwyv5"), ExtResource("2_8syuy"), ExtResource("1_qajwv")])
 metadata/_custom_type_script = "uid://rgqrdub2psjm"

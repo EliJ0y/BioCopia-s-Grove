@@ -8,4 +8,6 @@ script = ExtResource("2_8eh8h")
 item_texture = ExtResource("1_f53km")
 item_cost = 25
 item_name = "Coconut"
+locked = true
+levels_to_unlock = 2
 metadata/_custom_type_script = "uid://bxif41uf4p6uf"

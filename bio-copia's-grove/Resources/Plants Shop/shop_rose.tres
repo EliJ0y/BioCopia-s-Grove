@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="ShopItemsResource" format=3 uid="uid://d28b367bccl7q"]
+
+[ext_resource type="Texture2D" uid="uid://ca0qvvtrkvumi" path="res://Assets/dirt-mound.png" id="1_n5ksf"]
+[ext_resource type="Texture2D" uid="uid://b0ewyobyaoywm" path="res://Assets/sprout.png" id="2_4vuy5"]
+[ext_resource type="Texture2D" uid="uid://dmiguehcnlq7h" path="res://Assets/rose-growing.png" id="3_cvabp"]
+[ext_resource type="Texture2D" uid="uid://dq0n6qg16rbc1" path="res://Assets/rose.png" id="4_v2etg"]
+[ext_resource type="Script" uid="uid://bxif41uf4p6uf" path="res://Scripts/shop_items_resource.gd" id="5_j13iv"]
+
+[resource]
+script = ExtResource("5_j13iv")
+item_texture = ExtResource("4_v2etg")
+item_cost = 25
+item_name = "Rose"
+locked = true
+levels_to_unlock = 2
+growable = true
+grow_duration = 90.0
+growth_stage_textures = Array[Texture2D]([ExtResource("1_n5ksf"), ExtResource("2_4vuy5"), ExtResource("3_cvabp"), ExtResource("4_v2etg")])
+metadata/_custom_type_script = "uid://bxif41uf4p6uf"

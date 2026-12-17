@@ -6,6 +6,6 @@
 [resource]
 script = ExtResource("2_jbuy2")
 item_texture = ExtResource("1_hpfqs")
-item_cost = 10
+item_cost = 15
 item_name = "Water"
 metadata/_custom_type_script = "uid://bxif41uf4p6uf"

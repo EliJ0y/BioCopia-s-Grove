@@ -19,6 +19,7 @@ func _on_hard_level_pressed() -> void:
 	update_exp_and_coins(exp_gain, coin_gain)
 
 func update_exp_and_coins(exp_gain, coin_gain):
+	GameManager.levels_played += 1
 	GameManager.add_exp(exp_gain)
 	GameManager.total_coins += coin_gain
 	GameManager.save_game()

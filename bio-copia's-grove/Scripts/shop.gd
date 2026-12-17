@@ -6,6 +6,7 @@ var plants_shop_items = preload("res://Resources/Plants Shop/plants_shop_items.t
 var animals_shop_items = preload("res://Resources/Animals Shop/animals_shop_items.tres")
 
 @onready var margin_container: MarginContainer = $"Shop Panel/MarginContainer"
+@onready var scroll_container: ScrollContainer = $"Shop Panel/MarginContainer/ScrollContainer"
 @onready var grid_container: GridContainer = $"Shop Panel/MarginContainer/ScrollContainer/GridContainer"
 @onready var shop_slots = grid_container.get_children()
 
@@ -54,3 +55,4 @@ func show_shop_items(shop_items: Array):
 			slot.get_node("Item Name BG/Item Name").text = shop_item.item_name
 		else:
 			slot.visible = false
+	scroll_container.scroll_vertical = 0

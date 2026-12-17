@@ -6,6 +6,7 @@ const shops = [
 	preload("res://Resources/Animals Shop/animals_shop_items.tres")
 ]
 
+var levels_played: int 
 var lifetime_exp: int
 var current_exp_level = 1
 var displayed_exp_level: int = 1
@@ -46,6 +47,7 @@ func get_item(item_name: String) -> ShopItemsResource:
 func save_game():
 	var data = {
 		"save": 1,
+		"levels_played": levels_played,
 		"lifetime_exp": lifetime_exp,
 		"level": current_exp_level,
 		"displayed_exp_level": displayed_exp_level,
@@ -71,6 +73,7 @@ func load_game():
 	if typeof(data) != TYPE_DICTIONARY:
 		return
 	
+	levels_played = int(data.get("levels_played", 0))
 	lifetime_exp = int(data.get("lifetime_exp", 0))
 	current_exp_level = int(data.get("level", 1))
 	displayed_exp_level = int(data.get("displayed_exp_level", 1))
@@ -82,6 +85,7 @@ func load_game():
 	placed_items.assign(data.get("placed_items", []))
 
 func reset_game():
+	levels_played = 0
 	lifetime_exp = 0
 	current_exp_level = 1
 	displayed_exp_level = 1
@@ -101,6 +105,9 @@ func _notification(what: int) -> void:
 	if what == NOTIFICATION_WM_CLOSE_REQUEST:
 		save_game()
 
+
+func levels_remaining(item: ShopItemsResource) -> int:
+	return maxi(0, item.levels_to_unlock - levels_played)
 
 func add_unlocked_item(unlocked_item: ShopItemsResource):
 	if not unlocked_items.has(unlocked_item.item_name):

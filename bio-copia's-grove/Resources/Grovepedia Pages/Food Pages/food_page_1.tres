@@ -2,12 +2,13 @@
 
 [ext_resource type="Texture2D" uid="uid://dqictc56xraqc" path="res://Assets/water.png" id="1_1e3os"]
 [ext_resource type="Texture2D" uid="uid://bpy216ma7mux" path="res://Assets/berries.png" id="2_gxeqm"]
-[ext_resource type="Texture2D" uid="uid://cx740xb2kdgb2" path="res://Assets/lock.png" id="3_v8bfi"]
 [ext_resource type="Script" uid="uid://oef7wvxc0kn8" path="res://Scripts/grovepedia_pages_resource.gd" id="4_2mvtp"]
+[ext_resource type="Texture2D" uid="uid://dn7q3qdje5xmg" path="res://Assets/coconut.png" id="4_jobxy"]
+[ext_resource type="Texture2D" uid="uid://drhlnurif0qla" path="res://Assets/meat.png" id="4_kwsxs"]
 
 [resource]
 script = ExtResource("4_2mvtp")
 rarity = "Common"
-sprites = Array[Texture2D]([ExtResource("1_1e3os"), ExtResource("2_gxeqm"), ExtResource("3_v8bfi"), ExtResource("3_v8bfi")])
-names = Array[String](["Water", "Berries", "Undiscovered", "Undiscovered"])
+sprites = Array[Texture2D]([ExtResource("1_1e3os"), ExtResource("2_gxeqm"), ExtResource("4_jobxy"), ExtResource("4_kwsxs")])
+names = Array[String](["Water", "Berries", "Coconut", "Meat"])
 metadata/_custom_type_script = "uid://oef7wvxc0kn8"

@@ -3,10 +3,12 @@
 [ext_resource type="Texture2D" uid="uid://corcomh7a8j7e" path="res://Assets/daisy.png" id="1_qp1cr"]
 [ext_resource type="Texture2D" uid="uid://cx740xb2kdgb2" path="res://Assets/lock.png" id="2_egrjg"]
 [ext_resource type="Script" uid="uid://oef7wvxc0kn8" path="res://Scripts/grovepedia_pages_resource.gd" id="3_1bfxe"]
+[ext_resource type="Texture2D" uid="uid://dq0n6qg16rbc1" path="res://Assets/rose.png" id="3_e1y2m"]
+[ext_resource type="Texture2D" uid="uid://ch2ouycvpcv3r" path="res://Assets/marigold.png" id="4_s1ohj"]
 
 [resource]
 script = ExtResource("3_1bfxe")
 rarity = "Common"
-sprites = Array[Texture2D]([ExtResource("1_qp1cr"), ExtResource("2_egrjg"), ExtResource("2_egrjg"), ExtResource("2_egrjg")])
-names = Array[String](["Daisy", "Undiscovered", "Undiscovered", "Undiscovered"])
+sprites = Array[Texture2D]([ExtResource("1_qp1cr"), ExtResource("3_e1y2m"), ExtResource("4_s1ohj"), ExtResource("2_egrjg")])
+names = Array[String](["Daisy", "Rose", "Marigold", "Undiscovered"])
 metadata/_custom_type_script = "uid://oef7wvxc0kn8"
