@@ -1,6 +1,10 @@
 [gd_scene format=3 uid="uid://bbbsyltg018gu"]
 
 [ext_resource type="Script" uid="uid://uom5hrpl1kn3" path="res://Scripts/animals.gd" id="1_7no88"]
+[ext_resource type="Texture2D" uid="uid://cskgp3j5n7blr" path="res://Assets/wolf.png" id="2_cfjxs"]
+[ext_resource type="Texture2D" uid="uid://62vjr66kvyhg" path="res://Assets/petting-hearts.png" id="3_k227n"]
+[ext_resource type="Texture2D" uid="uid://fr6w2dqsac7q" path="res://Assets/squirrel.png" id="4_ay76k"]
+[ext_resource type="Texture2D" uid="uid://cq0ctkx8gskwk" path="res://Assets/raven.png" id="5_nkodo"]
 
 [node name="Animals" type="Node2D" unique_id=528887680]
 script = ExtResource("1_7no88")
@@ -11,6 +15,11 @@ offset_top = 295.0
 offset_right = 1512.0001
 offset_bottom = 807.0
 scale = Vector2(0.3, 0.3)
+texture_normal = ExtResource("2_cfjxs")
+
+[node name="Hearts" type="Sprite2D" parent="Place 1" unique_id=1631273023]
+position = Vector2(205, -100)
+texture = ExtResource("3_k227n")
 
 [node name="Place 2" type="TextureButton" parent="." unique_id=459599342]
 offset_left = 549.0
@@ -18,6 +27,11 @@ offset_top = 240.00002
 offset_right = 1061.0
 offset_bottom = 752.0
 scale = Vector2(0.3, 0.3)
+texture_normal = ExtResource("4_ay76k")
+
+[node name="Hearts" type="Sprite2D" parent="Place 2" unique_id=119566532]
+position = Vector2(205, -100)
+texture = ExtResource("3_k227n")
 
 [node name="Place 3" type="TextureButton" parent="." unique_id=1101887572]
 offset_left = 64.0
@@ -25,6 +39,11 @@ offset_top = 347.0
 offset_right = 576.0
 offset_bottom = 859.0
 scale = Vector2(0.3, 0.3)
+texture_normal = ExtResource("5_nkodo")
+
+[node name="Hearts" type="Sprite2D" parent="Place 3" unique_id=442430056]
+position = Vector2(205, -100)
+texture = ExtResource("3_k227n")
 
 [node name="Visit Timer" type="Timer" parent="." unique_id=1833154427]
 wait_time = 10.0

@@ -183,6 +183,11 @@ func add_unlocked_item(unlocked_item: ShopItemsResource):
 		unlocked_items.append(unlocked_item.item_name)
 	save_game()
 
+func add_unlocked_animal(unlocked_animal: AnimalsResource):
+	if not unlocked_items.has(unlocked_animal.animal_name):
+		unlocked_items.append(unlocked_animal.animal_name)
+	save_game()
+
 func get_exp_needed(level: int) -> int:
 	return snappedi(base_exp + exp_growth * pow(level, 1.5), 50)
 
@@ -272,10 +277,6 @@ func run_visitor_tick(at_time: float) -> bool:
 	for i in range(visiting_animals.size() - 1, -1, -1):
 		if at_time >= float(visiting_animals[i]["leave_at"]):
 			visitor_last_departure[visiting_animals[i]["animal"]] = at_time
-			
-			print(visiting_animals[i]["animal"], " left at: ", Time.get_datetime_string_from_unix_time(int(at_time)))
-			print("Cooldown expires at: ", Time.get_datetime_string_from_unix_time(int(at_time + get_animal(visiting_animals[i]["animal"]).visit_cooldown)))
-			
 			visiting_animals.remove_at(i)
 			changed = true
 	
@@ -311,6 +312,7 @@ func run_visitor_tick(at_time: float) -> bool:
 				"place": place,
 				"leave_at": at_time + randf_range(min_visit_time, max_visit_time)
 			})
+			add_unlocked_animal(animal)
 			changed = true
 	return changed
 

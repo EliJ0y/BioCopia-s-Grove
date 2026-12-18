@@ -59,6 +59,8 @@ func update_inventory():
 			slot.get_node("Inventory Sprite").texture = null
 
 func slot_item_to_place(item: ShopItemsResource):
+	for slot in inventory_slots:
+		slot.hide_panel()
 	$Background.visible = false
 	$NinePatchRect.visible = false
 	$"../Shop".visible = true
