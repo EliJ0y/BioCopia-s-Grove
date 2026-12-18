@@ -1,0 +1,31 @@
+[gd_scene format=3 uid="uid://bbbsyltg018gu"]
+
+[ext_resource type="Script" uid="uid://uom5hrpl1kn3" path="res://Scripts/animals.gd" id="1_7no88"]
+
+[node name="Animals" type="Node2D" unique_id=528887680]
+script = ExtResource("1_7no88")
+
+[node name="Place 1" type="TextureButton" parent="." unique_id=456224998]
+offset_left = 1000.0
+offset_top = 295.0
+offset_right = 1512.0001
+offset_bottom = 807.0
+scale = Vector2(0.3, 0.3)
+
+[node name="Place 2" type="TextureButton" parent="." unique_id=459599342]
+offset_left = 549.0
+offset_top = 240.00002
+offset_right = 1061.0
+offset_bottom = 752.0
+scale = Vector2(0.3, 0.3)
+
+[node name="Place 3" type="TextureButton" parent="." unique_id=1101887572]
+offset_left = 64.0
+offset_top = 347.0
+offset_right = 576.0
+offset_bottom = 859.0
+scale = Vector2(0.3, 0.3)
+
+[node name="Visit Timer" type="Timer" parent="." unique_id=1833154427]
+wait_time = 10.0
+autostart = true

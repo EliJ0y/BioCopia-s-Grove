@@ -47,6 +47,7 @@ func _on_grovepedia_pressed() -> void:
 	$"../Shop".visible = false
 	$"../Inventory".visible = false
 	$"../Placed Items".visible = false
+	$"../Animals".visible = false
 
 func _on_back_arrow_pressed() -> void:
 	current_set_index = 0

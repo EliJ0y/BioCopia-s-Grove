@@ -60,6 +60,7 @@ func load_placed_items():
 		node.start_growing(float(entry["planted_at_time"]))
 		already_filled_cells[cell] = node
 
+
 func _draw():
 	if !show_grid:
 		return
@@ -89,6 +90,7 @@ func get_cell(snapped_pos: Vector2) -> Vector2i:
 
 func is_valid_position(snapped_pos: Vector2) -> bool:
 	return is_inside_grid(snapped_pos) and not already_filled_cells.has(get_cell(snapped_pos))
+
 
 func placing_items(item: ShopItemsResource):
 	item_to_be_placed = item
@@ -130,8 +132,6 @@ func confirm_placement(snapped_pos: Vector2):
 		"planted_at_time": planted_at_time
 	}
 	GameManager.placed_items.append(entry)
-	if item_to_be_placed.growable:
-		GameManager.update_aesthetics_and_plant_numbers(item_to_be_placed)
 	item_getting_placed.saved_entry = entry
 	item_getting_placed.harvest_food_requested.connect(on_harvest_food_requested)
 	#the func from placed_item scene
@@ -152,6 +152,7 @@ func on_harvest_food_requested(plant):
 	else:
 		$Inventory.add_inventory_item(food)
 		plant.harvest_food()
+
 
 func _on_back_arrow_pressed() -> void:
 	get_tree().change_scene_to_file("res://Scenes/temp_exp_&_coin_gain.tscn")

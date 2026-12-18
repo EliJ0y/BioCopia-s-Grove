@@ -5,6 +5,11 @@ const shops = [
 	preload("res://Resources/Plants Shop/plants_shop_items.tres"),
 	preload("res://Resources/Animals Shop/animals_shop_items.tres")
 ]
+const animals = [
+	preload("res://Resources/Animals/squirrel.tres"),
+	preload("res://Resources/Animals/raven.tres"),
+	preload("res://Resources/Animals/wolf.tres")
+	]
 
 var levels_played: int 
 var lifetime_exp: int
@@ -32,8 +37,23 @@ var exp_for_speedup_per_second = 0.5
 var wellbeing_rating = 0
 var total_aesthetics = 0
 var number_of_plants = 0
+var number_of_plants_bonus = 0.01
 var number_of_unique_plants = 0
+var number_of_unique_plants_bonus = 0.05
 var unique_plants: Array[ShopItemsResource]
+
+var visiting_animals: Array[Dictionary]
+var places_count = 3
+var check_per_seconds = 10.0
+var base_visit_chance = 0.1
+var chance_per_point = 0.02
+var chance_multiplier = 1.0
+var min_visit_time = 30.0
+var max_visit_time = 120.0
+var max_catchup_ticks = 60
+
+signal visitors_changed
+var last_visitor_check = 0.0
 
 
 func _ready() -> void:
@@ -46,9 +66,23 @@ func _ready() -> void:
 			if item.food_item != null:
 				item_lookup[item.food_item.item_name] = item.food_item
 	load_game()
+	calculate_wellbeing_rating()
+	
+	catchup_visitors()
+	var visitor_timer = Timer.new()
+	visitor_timer.wait_time = check_per_seconds
+	visitor_timer.timeout.connect(on_visitor_timer_timeout)
+	add_child(visitor_timer)
+	visitor_timer.start()
 
 func get_item(item_name: String) -> ShopItemsResource:
 	return item_lookup.get(item_name)
+
+func is_item_placed(item: ShopItemsResource) -> bool:
+	for entry in placed_items:
+		if entry["name"] == item.item_name:
+			return true
+	return false
 
 func save_game():
 	var data = {
@@ -67,7 +101,9 @@ func save_game():
 		"total_aesthetics": total_aesthetics,
 		"number_of_plants": number_of_plants,
 		"number_of_unique_plants": number_of_unique_plants,
-		"unique_plants": unique_plants
+		"unique_plants": unique_plants.map(func(p): return p.item_name),
+		"visiting_animals": visiting_animals,
+		"last_visitor_check": last_visitor_check
 	}
 	
 	var file = FileAccess.open(save_path, FileAccess.WRITE)
@@ -98,7 +134,13 @@ func load_game():
 	total_aesthetics = int(data.get("total_aesthetics", 0))
 	number_of_plants = int(data.get("number_of_plants", 0))
 	number_of_unique_plants = int(data.get("number_of_unique_plants", 0))
-	unique_plants.assign(data.get("unique_plants", []))
+	unique_plants.clear()
+	for plant_name in data.get("unique_plants", []):
+		var plant = get_item(plant_name)
+		if plant != null:
+			unique_plants.append(plant)
+	visiting_animals.assign(data.get("visiting_animals", []))
+	last_visitor_check = float(data.get("last_visitor_check", 0.0))
 
 func reset_game():
 	levels_played = 0
@@ -116,6 +158,8 @@ func reset_game():
 	number_of_plants = 0
 	number_of_unique_plants = 0
 	unique_plants.clear()
+	visiting_animals.clear()
+	last_visitor_check = get_time_now()
 	
 	if FileAccess.file_exists(save_path):
 		DirAccess.remove_absolute(save_path)
@@ -185,9 +229,96 @@ func update_aesthetics_and_plant_numbers(plant: ShopItemsResource):
 	calculate_wellbeing_rating()
 
 func calculate_wellbeing_rating():
-	wellbeing_rating = maxi(total_aesthetics,
-		roundi(
-		total_aesthetics * 
-		(float(number_of_plants) / 5.0 * 0.01 * total_aesthetics) *
-		(float(number_of_unique_plants) / 2.0 * 0.05 * total_aesthetics) 
-		))
+	var duplicate_plants = maxi(0, number_of_plants - number_of_unique_plants)
+	var bonus = (number_of_unique_plants_bonus * number_of_unique_plants) + (number_of_plants_bonus + sqrt(duplicate_plants))
+	wellbeing_rating = roundi(total_aesthetics * (1.0 + bonus))
+
+
+func get_animal(animal_name: String):
+	for animal in animals:
+		if animal.animal_name == animal_name:
+			return animal
+	return null
+
+func can_animal_visit(animal: AnimalsResource) -> bool:
+	if wellbeing_rating >= animal.min_wellbeing_threshold:
+		if animal.item_required == null or is_item_placed(animal.item_required):
+			return true
+	return false
+
+func is_animal_visiting(animal: AnimalsResource) -> bool:
+	for visit in visiting_animals:
+		if visit["animal"] == animal.animal_name:
+			return true
+	return false
+
+func get_visit_chance(animal: AnimalsResource) -> float:
+	if wellbeing_rating < animal.min_wellbeing_threshold:
+		return 0.0
+	var points_above_minimum = wellbeing_rating - animal.min_wellbeing_threshold
+	var visit_chance = (base_visit_chance + chance_per_point * points_above_minimum) * chance_multiplier
+	return clampf(visit_chance, 0.0, 1.0)
+
+func run_visitor_tick(at_time: float) -> bool:
+	var changed = false
+	#animals who are going to leave
+	for i in range(visiting_animals.size() - 1, -1, -1):
+		if at_time >= float(visiting_animals[i]["leave_at"]):
+			visiting_animals.remove_at(i)
+			changed = true
+	
+	#work out which places are unoccupied
+	var free_places: Array[int]
+	for i in places_count:
+		free_places.append(i)
+	for visit in visiting_animals:
+		free_places.erase(int(visit["place"]))
+	if free_places.is_empty():
+		return changed
+	
+	#work out which animals can visit, higher chance prioritised
+	var possible_visitors: Array[AnimalsResource]
+	for animal in animals:
+		if can_animal_visit(animal) and not is_animal_visiting(animal):
+			possible_visitors.append(animal)
+	possible_visitors.shuffle()
+	possible_visitors.sort_custom(func(a, b): return get_visit_chance(a) > get_visit_chance(b))
+	
+	#each possible animal rolls its own chance to visit
+	for animal in possible_visitors:
+		if free_places.is_empty():
+			break
+		if randf() < get_visit_chance(animal):
+			var place = free_places.pick_random()
+			free_places.erase(place)
+			visiting_animals.append({
+				"animal": animal.animal_name,
+				"place": place,
+				"leave_at": at_time + randf_range(min_visit_time, max_visit_time)
+			})
+			changed = true
+	return changed
+
+func on_visitor_timer_timeout():
+	var now = get_time_now()
+	var changed = run_visitor_tick(now)
+	last_visitor_check = now
+	if changed:
+		save_game()
+		visitors_changed.emit()
+
+#replays missed visitors from the previous 600 ticks
+func catchup_visitors():
+	var now = get_time_now()
+	if last_visitor_check <= 0.0:
+		last_visitor_check = now
+		return
+	var ticks = min(int((now - last_visitor_check) / check_per_seconds), max_catchup_ticks)
+	var start = now - ticks * check_per_seconds
+	var changed = false
+	for i in range(1, ticks + 1):
+		if run_visitor_tick(start + i * check_per_seconds):
+			changed = true
+	last_visitor_check = now
+	if changed:
+		save_game()

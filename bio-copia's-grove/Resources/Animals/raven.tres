@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="AnimalsResource" format=3 uid="uid://cl6ofkqyvusmf"]
+
+[ext_resource type="Texture2D" uid="uid://cq0ctkx8gskwk" path="res://Assets/raven.png" id="1_f6eue"]
+[ext_resource type="Resource" uid="uid://dmaronnbtub2n" path="res://Resources/Animals Shop/shop_berries.tres" id="2_wyeu2"]
+[ext_resource type="Script" uid="uid://donr5xxvl44np" path="res://Scripts/animals_resource.gd" id="3_1g7mr"]
+
+[resource]
+script = ExtResource("3_1g7mr")
+animal_texture = ExtResource("1_f6eue")
+animal_name = "Raven"
+min_wellbeing_threshold = 10
+item_required = ExtResource("2_wyeu2")
+metadata/_custom_type_script = "uid://donr5xxvl44np"

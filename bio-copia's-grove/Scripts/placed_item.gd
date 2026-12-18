@@ -76,6 +76,11 @@ func update_growth():
 		else:
 			new_phase = Phase.FOOD_GROWING
 	
+	if new_phase != Phase.PLANT_GROWING and not saved_entry.get("wellbeing_counted", false):
+		saved_entry["wellbeing_counted"] = true
+		GameManager.update_aesthetics_and_plant_numbers(item)
+		GameManager.save_game()
+	
 	if new_phase != phase or stage != growth_stage:
 		phase = new_phase
 		growth_stage = stage

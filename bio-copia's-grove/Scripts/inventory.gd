@@ -25,6 +25,7 @@ func _on_inventory_icon_pressed() -> void:
 	$"../Shop".visible = false
 	$"../Grovepedia".visible = false
 	$"../Placed Items".visible = false
+	$"../Animals".visible = false
 
 func _on_back_arrow_pressed() -> void:
 	$Background.visible = false

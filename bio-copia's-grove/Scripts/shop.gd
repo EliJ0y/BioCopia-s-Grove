@@ -23,6 +23,7 @@ func _on_shop_icon_pressed() -> void:
 	$"../Inventory".visible = false
 	$"../Grovepedia".visible = false
 	$"../Placed Items".visible = false
+	$"../Animals".visible = false
 
 func _on_plant_shop_button_pressed() -> void:
 	margin_container.visible = true

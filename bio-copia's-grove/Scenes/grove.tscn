@@ -11,6 +11,7 @@
 [ext_resource type="PackedScene" uid="uid://bsbe1a2owotlq" path="res://Scenes/inventory.tscn" id="11_nsnxl"]
 [ext_resource type="PackedScene" uid="uid://dojifuisek8ip" path="res://Scenes/game_manager.tscn" id="11_pjb1j"]
 [ext_resource type="PackedScene" uid="uid://dt5xvyvtwxums" path="res://Scenes/grovepedia.tscn" id="12_kln5w"]
+[ext_resource type="PackedScene" uid="uid://bbbsyltg018gu" path="res://Scenes/animals.tscn" id="12_uqjfs"]
 
 [node name="Grove" type="Node2D" unique_id=72831343]
 script = ExtResource("1_ljmod")
@@ -97,6 +98,8 @@ offset_bottom = 710.0
 theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
 theme_override_constants/outline_size = 12
 theme_override_font_sizes/font_size = 50
+
+[node name="Animals" parent="." unique_id=528887680 instance=ExtResource("12_uqjfs")]
 
 [node name="Exp Bar" parent="." unique_id=1332261673 instance=ExtResource("7_pjb1j")]
 

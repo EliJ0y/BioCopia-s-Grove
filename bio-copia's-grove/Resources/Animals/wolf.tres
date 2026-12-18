@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="AnimalsResource" format=3 uid="uid://bt2q7x1djxo0h"]
+
+[ext_resource type="Texture2D" uid="uid://cskgp3j5n7blr" path="res://Assets/wolf.png" id="1_4kaxs"]
+[ext_resource type="Resource" uid="uid://cig1ttvulyibn" path="res://Resources/Animals Shop/shop_meat.tres" id="2_fxo14"]
+[ext_resource type="Script" uid="uid://donr5xxvl44np" path="res://Scripts/animals_resource.gd" id="3_64u78"]
+
+[resource]
+script = ExtResource("3_64u78")
+animal_texture = ExtResource("1_4kaxs")
+animal_name = "Wolf"
+min_wellbeing_threshold = 20
+item_required = ExtResource("2_fxo14")
+metadata/_custom_type_script = "uid://donr5xxvl44np"
