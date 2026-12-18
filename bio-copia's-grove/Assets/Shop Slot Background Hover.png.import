@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://b88iil282odjc"
-path="res://.godot/imported/index.png-a7bf46f83378c7a61afd274274767664.ctex"
+uid="uid://bn3fmk4udtq5s"
+path="res://.godot/imported/Shop Slot Background Hover.png-1668978125b3512e52a89648c8b0f03b.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://test export/index.png"
-dest_files=["res://.godot/imported/index.png-a7bf46f83378c7a61afd274274767664.ctex"]
+source_file="res://Assets/Shop Slot Background Hover.png"
+dest_files=["res://.godot/imported/Shop Slot Background Hover.png-1668978125b3512e52a89648c8b0f03b.ctex"]
 
 [params]
 

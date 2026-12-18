@@ -8,4 +8,5 @@ script = ExtResource("2_2vaj4")
 animal_texture = ExtResource("1_s3d2b")
 animal_name = "Squirrel"
 min_wellbeing_threshold = 5
+visit_cooldown = 10
 metadata/_custom_type_script = "uid://donr5xxvl44np"

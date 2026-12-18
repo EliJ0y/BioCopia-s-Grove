@@ -57,6 +57,8 @@ func _on_back_arrow_pressed() -> void:
 	$"../Shop".visible = true
 	$"../Inventory".visible = true
 	$"../Placed Items".visible = true
+	$"../Animals".visible = true
+	
 
 func show_grovepedia_categories():
 	if plants_sprites_shown:

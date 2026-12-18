@@ -43,6 +43,7 @@ func _on_back_arrow_pressed() -> void:
 		$"../Inventory".visible = true
 		$"../Grovepedia".visible = true
 		$"../Placed Items".visible = true
+		$"../Animals".visible = true
 
 func show_shop_items(shop_items: Array):
 	for i in shop_slots.size():

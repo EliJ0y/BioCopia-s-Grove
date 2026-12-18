@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://s6witt67k0l6"
-path="res://.godot/imported/index.icon.png-7f96d1506a2d4f091b749a34757922d1.ctex"
+uid="uid://53ifavpse4ks"
+path="res://.godot/imported/Shop Slot Background Pressed.png-410b9400549e5ce439498672ff69c1a3.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://test export/index.icon.png"
-dest_files=["res://.godot/imported/index.icon.png-7f96d1506a2d4f091b749a34757922d1.ctex"]
+source_file="res://Assets/Shop Slot Background Pressed.png"
+dest_files=["res://.godot/imported/Shop Slot Background Pressed.png-410b9400549e5ce439498672ff69c1a3.ctex"]
 
 [params]
 

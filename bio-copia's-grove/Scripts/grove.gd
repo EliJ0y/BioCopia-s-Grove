@@ -129,7 +129,8 @@ func confirm_placement(snapped_pos: Vector2):
 		"name": item_to_be_placed.item_name, 
 		"x": cell.x, 
 		"y": cell.y, 
-		"planted_at_time": planted_at_time
+		"planted_at_time": planted_at_time,
+		"visit_chance_bonus": item_to_be_placed.visit_chance_boost
 	}
 	GameManager.placed_items.append(entry)
 	item_getting_placed.saved_entry = entry

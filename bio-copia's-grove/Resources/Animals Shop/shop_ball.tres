@@ -8,4 +8,5 @@ script = ExtResource("2_gcbb8")
 item_texture = ExtResource("1_lbcld")
 item_cost = 30
 item_name = "Ball"
+visit_chance_boost = 5
 metadata/_custom_type_script = "uid://bxif41uf4p6uf"

@@ -10,4 +10,5 @@ animal_texture = ExtResource("1_f6eue")
 animal_name = "Raven"
 min_wellbeing_threshold = 10
 item_required = ExtResource("2_wyeu2")
+visit_cooldown = 20
 metadata/_custom_type_script = "uid://donr5xxvl44np"

@@ -48,12 +48,13 @@ var check_per_seconds = 10.0
 var base_visit_chance = 0.1
 var chance_per_point = 0.02
 var chance_multiplier = 1.0
-var min_visit_time = 30.0
-var max_visit_time = 120.0
+var min_visit_time = 10.0
+var max_visit_time = 30.0
 var max_catchup_ticks = 60
 
 signal visitors_changed
 var last_visitor_check = 0.0
+var visitor_last_departure: Dictionary
 
 
 func _ready() -> void:
@@ -103,7 +104,8 @@ func save_game():
 		"number_of_unique_plants": number_of_unique_plants,
 		"unique_plants": unique_plants.map(func(p): return p.item_name),
 		"visiting_animals": visiting_animals,
-		"last_visitor_check": last_visitor_check
+		"last_visitor_check": last_visitor_check,
+		"visitor_last_departure": visitor_last_departure
 	}
 	
 	var file = FileAccess.open(save_path, FileAccess.WRITE)
@@ -141,6 +143,7 @@ func load_game():
 			unique_plants.append(plant)
 	visiting_animals.assign(data.get("visiting_animals", []))
 	last_visitor_check = float(data.get("last_visitor_check", 0.0))
+	visitor_last_departure = data.get("visitor_last_departure", {})
 
 func reset_game():
 	levels_played = 0
@@ -160,6 +163,7 @@ func reset_game():
 	unique_plants.clear()
 	visiting_animals.clear()
 	last_visitor_check = get_time_now()
+	visitor_last_departure.clear()
 	
 	if FileAccess.file_exists(save_path):
 		DirAccess.remove_absolute(save_path)
@@ -230,7 +234,7 @@ func update_aesthetics_and_plant_numbers(plant: ShopItemsResource):
 
 func calculate_wellbeing_rating():
 	var duplicate_plants = maxi(0, number_of_plants - number_of_unique_plants)
-	var bonus = (number_of_unique_plants_bonus * number_of_unique_plants) + (number_of_plants_bonus + sqrt(duplicate_plants))
+	var bonus = (number_of_unique_plants_bonus * number_of_unique_plants) + (number_of_plants_bonus * sqrt(duplicate_plants))
 	wellbeing_rating = roundi(total_aesthetics * (1.0 + bonus))
 
 
@@ -257,13 +261,21 @@ func get_visit_chance(animal: AnimalsResource) -> float:
 		return 0.0
 	var points_above_minimum = wellbeing_rating - animal.min_wellbeing_threshold
 	var visit_chance = (base_visit_chance + chance_per_point * points_above_minimum) * chance_multiplier
-	return clampf(visit_chance, 0.0, 1.0)
+	var bonus_chance = 0.0
+	for item in placed_items:
+		bonus_chance += float(item.get("visit_chance_bonus", 0.0))
+	return clampf(visit_chance + bonus_chance, 0.0, 1.0)
 
 func run_visitor_tick(at_time: float) -> bool:
 	var changed = false
 	#animals who are going to leave
 	for i in range(visiting_animals.size() - 1, -1, -1):
 		if at_time >= float(visiting_animals[i]["leave_at"]):
+			visitor_last_departure[visiting_animals[i]["animal"]] = at_time
+			
+			print(visiting_animals[i]["animal"], " left at: ", Time.get_datetime_string_from_unix_time(int(at_time)))
+			print("Cooldown expires at: ", Time.get_datetime_string_from_unix_time(int(at_time + get_animal(visiting_animals[i]["animal"]).visit_cooldown)))
+			
 			visiting_animals.remove_at(i)
 			changed = true
 	
@@ -279,7 +291,9 @@ func run_visitor_tick(at_time: float) -> bool:
 	#work out which animals can visit, higher chance prioritised
 	var possible_visitors: Array[AnimalsResource]
 	for animal in animals:
-		if can_animal_visit(animal) and not is_animal_visiting(animal):
+		var last_departure = float(visitor_last_departure.get(animal.animal_name, 0.0))
+		var visit_cooldown_expired = at_time >= last_departure + animal.visit_cooldown
+		if can_animal_visit(animal) and not is_animal_visiting(animal) and visit_cooldown_expired:
 			possible_visitors.append(animal)
 	possible_visitors.shuffle()
 	possible_visitors.sort_custom(func(a, b): return get_visit_chance(a) > get_visit_chance(b))
@@ -291,6 +305,7 @@ func run_visitor_tick(at_time: float) -> bool:
 		if randf() < get_visit_chance(animal):
 			var place = free_places.pick_random()
 			free_places.erase(place)
+			
 			visiting_animals.append({
 				"animal": animal.animal_name,
 				"place": place,

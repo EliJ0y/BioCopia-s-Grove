@@ -16,3 +16,4 @@ class_name ShopItemsResource
 @export var food_item: ShopItemsResource
 @export var food_regrow_cost: int
 @export var aesthetics_rating: int
+@export var visit_chance_boost: int

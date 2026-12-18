@@ -10,4 +10,5 @@ item_cost = 50
 item_name = "Chew Toy"
 locked = true
 levels_to_unlock = 10
+visit_chance_boost = 10
 metadata/_custom_type_script = "uid://bxif41uf4p6uf"

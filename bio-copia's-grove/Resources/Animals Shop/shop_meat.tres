@@ -10,4 +10,5 @@ item_cost = 35
 item_name = "Meat"
 locked = true
 levels_to_unlock = 5
+visit_chance_boost = 6
 metadata/_custom_type_script = "uid://bxif41uf4p6uf"

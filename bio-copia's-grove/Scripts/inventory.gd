@@ -37,6 +37,8 @@ func _on_back_arrow_pressed() -> void:
 		slot.hide_panel()
 
 func add_inventory_item(item: ShopItemsResource):
+	if not has_free_slot():
+		return
 	inventory_items.append(item)
 	GameManager.inventory_items.append(item.item_name)
 	update_inventory()
@@ -62,6 +64,7 @@ func slot_item_to_place(item: ShopItemsResource):
 	$"../Shop".visible = true
 	$"../Grovepedia".visible = true
 	$"../Placed Items".visible = true
+	$"../Animals".visible = true
 	item_to_place.emit(item)
 
 func remove_placed_item(item: ShopItemsResource):
