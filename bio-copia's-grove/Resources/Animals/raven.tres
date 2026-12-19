@@ -8,6 +8,7 @@
 script = ExtResource("3_1g7mr")
 animal_texture = ExtResource("1_f6eue")
 animal_name = "Raven"
+animal_type = "Omnivore"
 min_wellbeing_threshold = 10
 item_required = ExtResource("2_wyeu2")
 visit_cooldown = 20

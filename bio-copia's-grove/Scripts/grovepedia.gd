@@ -30,15 +30,32 @@ var lock_texture = preload("res://Assets/lock.png")
 
 @onready var left_page: Node2D = $"Pages/Left Page"
 @onready var right_page: Node2D = $"Pages/Right Page"
+@onready var entry_information: Node2D = $"Pages/Entry Information"
 var pages_open = false
 var plants_sprites_shown
 var food_toys_shown
 
+var current_category: String
 var page_set: Array = []
 var current_set_index = 0
 
+@onready var information_labels: Array[Label] = [
+	$"Pages/Entry Information/VBoxContainer/Info 1", $"Pages/Entry Information/VBoxContainer/Info 2", 
+	$"Pages/Entry Information/VBoxContainer/Info 3", $"Pages/Entry Information/VBoxContainer/Info 4", 
+	$"Pages/Entry Information/VBoxContainer/Info 5", $"Pages/Entry Information/VBoxContainer/Info 6"
+]
+
+
+func _ready() -> void:
+	for i in left_sprites.size():
+			left_sprites[i].pressed.connect(on_entry_pressed.bind(0, i))
+	for i in right_sprites.size():
+			right_sprites[i].pressed.connect(on_entry_pressed.bind(1, i))
 
 func _on_grovepedia_pressed() -> void:
+	if entry_information.visible == true:
+		close_entry()
+		return
 	plants_sprites_shown = false
 	food_toys_shown = true
 	show_grovepedia_categories()
@@ -50,6 +67,9 @@ func _on_grovepedia_pressed() -> void:
 	$"../Animals".visible = false
 
 func _on_back_arrow_pressed() -> void:
+	if entry_information.visible == true:
+		close_entry()
+		return
 	current_set_index = 0
 	open_grovepedia_pages()
 	pages_open = false
@@ -94,6 +114,7 @@ func open_grovepedia_pages():
 
 
 func _on_plants_pressed() -> void:
+	current_category = "plants"
 	page_set = plants_page_sets
 	current_set_index = 0
 	plants_sprites_shown = false
@@ -103,6 +124,7 @@ func _on_plants_pressed() -> void:
 	update_pages()
 
 func _on_animals_pressed() -> void:
+	current_category = "animals"
 	page_set = animals_page_sets
 	current_set_index = 0
 	plants_sprites_shown = false
@@ -112,6 +134,7 @@ func _on_animals_pressed() -> void:
 	update_pages()
 
 func _on_food_pressed() -> void:
+	current_category = "food"
 	page_set = food_page_sets
 	current_set_index = 0
 	plants_sprites_shown = false
@@ -121,6 +144,7 @@ func _on_food_pressed() -> void:
 	update_pages()
 
 func _on_toys_pressed() -> void:
+	current_category = "toys"
 	page_set = toys_page_sets
 	current_set_index = 0
 	plants_sprites_shown = false
@@ -130,6 +154,9 @@ func _on_toys_pressed() -> void:
 	update_pages()
 
 func _on_previous_page_pressed() -> void:
+	if entry_information.visible == true:
+		close_entry()
+		return
 	if food_toys_shown:
 		show_grovepedia_categories()
 		plants_sprites_shown = true
@@ -179,3 +206,102 @@ func fill_page_contacts(rarity: Label, sprites: Array, names: Array, page):
 		else:
 			sprites[i].texture_normal = lock_texture
 			names[i].text = "Undiscovered"
+
+
+func on_entry_pressed(page_side: int, index: int):
+	print(page_side, " ", index, " ", current_category)
+	var page = page_set[current_set_index].sets_of_pages[page_side]
+	if index >= page.names.size():
+		return
+	var entry_name = page.names[index]
+	if not GameManager.unlocked_items.has(entry_name):
+		return
+	
+	entry_information.visible = true
+	left_page.visible = false
+	right_page.visible = false
+	$"Pages/Entry Information/Rarity".text = page.rarity
+	match current_category:
+		"plants": show_plant_entries(entry_name)
+		"animals": show_animal_entries(entry_name)
+		"food": show_food_entries(entry_name)
+		"toys": show_toy_entries(entry_name)
+
+func set_entry(entry_name: String, texture: Texture2D, lines: Array):
+	$"Pages/Entry Information/Entry Name".text = entry_name
+	$"Pages/Entry Information/Sprite".texture_normal = texture
+	for i in information_labels.size():
+		if i < lines.size():
+			information_labels[i].text = lines[i]
+		else:
+			information_labels[i].text = ""
+
+func show_plant_entries(entry_name: String):
+	var item = GameManager.get_item(entry_name)
+	if item == null:
+		return
+	
+	var food_text = "No"
+	if item.food_item != null:
+		food_text = "Yes, " + item.food_item.item_name
+	set_entry(entry_name, item.item_texture, [
+		"Type: " + item.item_type,
+		"Grows Food: " + food_text,
+		"Cost: " + str(item.item_cost),
+		"Aesthetic: " + str(item.aesthetics_rating),
+		"Owned: " + str(GameManager.inventory_items.count(entry_name)),
+		"Placed: " + str(GameManager.placed_items.filter(func(e): return e["name"] == entry_name).size())
+	])
+
+func show_animal_entries(entry_name: String):
+	var animal = GameManager.get_animal(entry_name)
+	if animal == null:
+		return
+	
+	var item_required_text = "No"
+	if animal.item_required != null:
+		item_required_text = "Yes, " + animal.item_required.item_name
+	var staying_text = "No"
+	if animal.staying_in_grove:
+		staying_text = "Yes"
+	set_entry(entry_name, animal.animal_texture, [
+		"Type: " + animal.animal_type,
+		"Need Item: " + item_required_text,
+		"Visits: " + str(GameManager.animal_visit_counts.get(entry_name, 0)),
+		"Nil: " + "",
+		"Affection: " + animal.affection_level,
+		"Staying: " + staying_text
+	])
+
+func show_food_entries(entry_name: String):
+	var food = GameManager.get_item(entry_name)
+	if food == null:
+		return
+	
+	set_entry(entry_name, food.item_texture, [
+		"Type: " + food.item_type,
+		"Lifespan: " + str(food.number_of_uses),
+		"Cost: " + str(food.item_cost),
+		"Visit Bonus: " + str(food.visit_chance_boost) + "%",
+		"Owned: " + str(GameManager.inventory_items.count(entry_name)),
+		"Placed: " + str(GameManager.placed_items.filter(func(e): return e["name"] == entry_name).size())
+	])
+
+func show_toy_entries(entry_name: String):
+	var toy = GameManager.get_item(entry_name)
+	if toy == null:
+		return
+	
+	set_entry(entry_name, toy.item_texture, [
+		"Type: " + toy.item_type,
+		"Lifespan: " + str(toy.number_of_uses),
+		"Cost: " + str(toy.item_cost),
+		"Visit Bonus: " + str(toy.visit_chance_boost) + "%",
+		"Owned: " + str(GameManager.inventory_items.count(entry_name)),
+		"Placed: " + str(GameManager.placed_items.filter(func(e): return e["name"] == entry_name).size())
+	])
+
+func close_entry():
+	entry_information.visible = false
+	left_page.visible = true
+	right_page.visible = true

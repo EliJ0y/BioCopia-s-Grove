@@ -10,6 +10,7 @@ script = ExtResource("4_hkydy")
 item_texture = ExtResource("3_kj2cm")
 item_cost = 20
 item_name = "Marigold"
+item_type = "Flower"
 locked = true
 levels_to_unlock = 5
 growable = true

@@ -2,10 +2,11 @@
 
 [ext_resource type="Texture2D" uid="uid://cx740xb2kdgb2" path="res://Assets/lock.png" id="1_xqest"]
 [ext_resource type="Script" uid="uid://oef7wvxc0kn8" path="res://Scripts/grovepedia_pages_resource.gd" id="2_jduxo"]
+[ext_resource type="Texture2D" uid="uid://drj07yy8dimp8" path="res://Assets/coconuts.png" id="2_tgoa7"]
 
 [resource]
 script = ExtResource("2_jduxo")
 rarity = "Uncommon"
-sprites = Array[Texture2D]([ExtResource("1_xqest"), ExtResource("1_xqest"), ExtResource("1_xqest"), ExtResource("1_xqest")])
-names = Array[String](["Undiscovered", "Undiscovered", "Undiscovered", "Undiscovered"])
+sprites = Array[Texture2D]([ExtResource("2_tgoa7"), ExtResource("1_xqest"), ExtResource("1_xqest"), ExtResource("1_xqest")])
+names = Array[String](["Coconut Tree", "Undiscovered", "Undiscovered", "Undiscovered"])
 metadata/_custom_type_script = "uid://oef7wvxc0kn8"

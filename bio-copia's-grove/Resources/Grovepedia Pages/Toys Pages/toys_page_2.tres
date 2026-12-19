@@ -5,7 +5,7 @@
 
 [resource]
 script = ExtResource("2_hdrv0")
-rarity = "Rare"
+rarity = "Uncommon"
 sprites = Array[Texture2D]([ExtResource("1_187f4"), ExtResource("1_187f4"), ExtResource("1_187f4"), ExtResource("1_187f4")])
 names = Array[String](["Undiscovered", "Undiscovered", "Undiscovered", "Undiscovered"])
 metadata/_custom_type_script = "uid://oef7wvxc0kn8"

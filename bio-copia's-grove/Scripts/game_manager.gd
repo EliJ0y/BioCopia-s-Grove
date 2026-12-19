@@ -55,6 +55,7 @@ var max_catchup_ticks = 60
 signal visitors_changed
 var last_visitor_check = 0.0
 var visitor_last_departure: Dictionary
+var animal_visit_counts: Dictionary
 
 
 func _ready() -> void:
@@ -105,7 +106,8 @@ func save_game():
 		"unique_plants": unique_plants.map(func(p): return p.item_name),
 		"visiting_animals": visiting_animals,
 		"last_visitor_check": last_visitor_check,
-		"visitor_last_departure": visitor_last_departure
+		"visitor_last_departure": visitor_last_departure,
+		"animal_visit_counts": animal_visit_counts
 	}
 	
 	var file = FileAccess.open(save_path, FileAccess.WRITE)
@@ -144,6 +146,7 @@ func load_game():
 	visiting_animals.assign(data.get("visiting_animals", []))
 	last_visitor_check = float(data.get("last_visitor_check", 0.0))
 	visitor_last_departure = data.get("visitor_last_departure", {})
+	animal_visit_counts = data.get("animal_visit_counts", {})
 
 func reset_game():
 	levels_played = 0
@@ -164,6 +167,7 @@ func reset_game():
 	visiting_animals.clear()
 	last_visitor_check = get_time_now()
 	visitor_last_departure.clear()
+	animal_visit_counts.clear()
 	
 	if FileAccess.file_exists(save_path):
 		DirAccess.remove_absolute(save_path)
@@ -312,6 +316,7 @@ func run_visitor_tick(at_time: float) -> bool:
 				"place": place,
 				"leave_at": at_time + randf_range(min_visit_time, max_visit_time)
 			})
+			animal_visit_counts[animal.animal_name] = int(animal_visit_counts.get(animal.animal_name, 0)) + 1
 			add_unlocked_animal(animal)
 			changed = true
 	return changed

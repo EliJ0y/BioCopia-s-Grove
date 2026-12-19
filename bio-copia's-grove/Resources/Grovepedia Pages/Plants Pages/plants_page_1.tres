@@ -3,12 +3,11 @@
 [ext_resource type="Texture2D" uid="uid://g5eugyw62dce" path="res://Assets/pine-tree.png" id="1_31ah4"]
 [ext_resource type="Texture2D" uid="uid://dmuru50ibnx6b" path="res://Assets/fern.png" id="2_4iyq5"]
 [ext_resource type="Texture2D" uid="uid://cx740xb2kdgb2" path="res://Assets/lock.png" id="3_nlsvd"]
-[ext_resource type="Texture2D" uid="uid://drj07yy8dimp8" path="res://Assets/coconuts.png" id="4_a4127"]
 [ext_resource type="Script" uid="uid://oef7wvxc0kn8" path="res://Scripts/grovepedia_pages_resource.gd" id="4_hlwvq"]
 
 [resource]
 script = ExtResource("4_hlwvq")
 rarity = "Common"
-sprites = Array[Texture2D]([ExtResource("1_31ah4"), ExtResource("2_4iyq5"), ExtResource("4_a4127"), ExtResource("3_nlsvd")])
-names = Array[String](["Pine Tree", "Fern", "Coconut Tree", "Undiscovered"])
+sprites = Array[Texture2D]([ExtResource("1_31ah4"), ExtResource("2_4iyq5"), ExtResource("3_nlsvd"), ExtResource("3_nlsvd")])
+names = Array[String](["Pine Tree", "Fern", "Undiscovered", "Undiscovered"])
 metadata/_custom_type_script = "uid://oef7wvxc0kn8"

@@ -28,6 +28,7 @@ layout_mode = 3
 anchors_preset = 0
 offset_right = 1280.0
 offset_bottom = 720.0
+mouse_filter = 2
 
 [node name="Background" type="Sprite2D" parent="Pages" unique_id=1381549887]
 scale = Vector2(0.67, 0.67)
@@ -276,6 +277,95 @@ theme_override_font_sizes/font_size = 20
 horizontal_alignment = 1
 vertical_alignment = 1
 
+[node name="Entry Information" type="Node2D" parent="Pages" unique_id=2134445915]
+visible = false
+
+[node name="Rarity" type="Label" parent="Pages/Entry Information" unique_id=1600378336]
+offset_left = 380.0
+offset_top = 105.0
+offset_right = 606.0
+offset_bottom = 160.0
+theme_override_colors/font_color = Color(0.4509804, 0.16862746, 0.09803922, 1)
+theme_override_font_sizes/font_size = 40
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Sprite" type="TextureButton" parent="Pages/Entry Information" unique_id=628931124]
+offset_left = 390.0
+offset_top = 210.0
+offset_right = 902.0
+offset_bottom = 722.0
+scale = Vector2(0.4, 0.4)
+
+[node name="Entry Name" type="Label" parent="Pages/Entry Information" unique_id=1471977985]
+offset_left = 380.0
+offset_top = 472.0
+offset_right = 606.0
+offset_bottom = 527.0
+theme_override_colors/font_color = Color(0.4509804, 0.16862746, 0.09803922, 1)
+theme_override_font_sizes/font_size = 40
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="VBoxContainer" type="VBoxContainer" parent="Pages/Entry Information" unique_id=166300201]
+custom_minimum_size = Vector2(260, 0)
+offset_left = 685.0
+offset_top = 150.0
+offset_right = 955.0
+offset_bottom = 526.0
+
+[node name="Info 1" type="Label" parent="Pages/Entry Information/VBoxContainer" unique_id=315038176]
+custom_minimum_size = Vector2(280, 42)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.4509804, 0.16862746, 0.09803922, 1)
+theme_override_font_sizes/font_size = 30
+vertical_alignment = 1
+autowrap_mode = 3
+
+[node name="Info 2" type="Label" parent="Pages/Entry Information/VBoxContainer" unique_id=267371791]
+custom_minimum_size = Vector2(280, 42)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.4509804, 0.16862746, 0.09803922, 1)
+theme_override_font_sizes/font_size = 30
+vertical_alignment = 1
+autowrap_mode = 3
+
+[node name="Info 3" type="Label" parent="Pages/Entry Information/VBoxContainer" unique_id=928882821]
+custom_minimum_size = Vector2(280, 42)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.4509804, 0.16862746, 0.09803922, 1)
+theme_override_font_sizes/font_size = 30
+vertical_alignment = 1
+autowrap_mode = 3
+
+[node name="Info 4" type="Label" parent="Pages/Entry Information/VBoxContainer" unique_id=1133917881]
+custom_minimum_size = Vector2(280, 42)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.4509804, 0.16862746, 0.09803922, 1)
+theme_override_font_sizes/font_size = 30
+vertical_alignment = 1
+autowrap_mode = 3
+
+[node name="Control" type="Control" parent="Pages/Entry Information/VBoxContainer" unique_id=314223610]
+custom_minimum_size = Vector2(260, 50)
+layout_mode = 2
+
+[node name="Info 5" type="Label" parent="Pages/Entry Information/VBoxContainer" unique_id=1870892229]
+custom_minimum_size = Vector2(280, 42)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.4509804, 0.16862746, 0.09803922, 1)
+theme_override_font_sizes/font_size = 30
+vertical_alignment = 1
+autowrap_mode = 3
+
+[node name="Info 6" type="Label" parent="Pages/Entry Information/VBoxContainer" unique_id=1349062229]
+custom_minimum_size = Vector2(280, 42)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.4509804, 0.16862746, 0.09803922, 1)
+theme_override_font_sizes/font_size = 30
+vertical_alignment = 1
+autowrap_mode = 3
+
 [connection signal="pressed" from="Grovepedia" to="." method="_on_grovepedia_pressed"]
 [connection signal="pressed" from="Pages/Back Arrow" to="." method="_on_back_arrow_pressed"]
 [connection signal="pressed" from="Pages/Previous Page" to="." method="_on_previous_page_pressed"]
@@ -284,3 +374,4 @@ vertical_alignment = 1
 [connection signal="pressed" from="Pages/Animals" to="." method="_on_animals_pressed"]
 [connection signal="pressed" from="Pages/Food" to="." method="_on_food_pressed"]
 [connection signal="pressed" from="Pages/Toys" to="." method="_on_toys_pressed"]
+[connection signal="pressed" from="Pages/Left Page/Sprite 2" to="." method="_on_sprite_2_pressed"]

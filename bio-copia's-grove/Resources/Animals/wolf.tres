@@ -8,6 +8,7 @@
 script = ExtResource("3_64u78")
 animal_texture = ExtResource("1_4kaxs")
 animal_name = "Wolf"
+animal_type = "Carnivore"
 min_wellbeing_threshold = 20
 item_required = ExtResource("2_fxo14")
 visit_cooldown = 30

@@ -11,6 +11,7 @@ script = ExtResource("5_j13iv")
 item_texture = ExtResource("4_v2etg")
 item_cost = 25
 item_name = "Rose"
+item_type = "Flower"
 locked = true
 levels_to_unlock = 2
 growable = true
