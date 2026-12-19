@@ -4,7 +4,6 @@ extends Node2D
 @onready var exp_bar: ProgressBar = $"Exp Bar"
 @onready var wellbeing_rating: Label = $"Control/Wellbeing Rating"
 
-
 var cell_size = Vector2(64, 64)
 var top_left_corner = Vector2(60, 490)
 var grid_columns = 16
@@ -26,6 +25,8 @@ func _ready() -> void:
 	if GameManager.save_may_fail and not GameManager.save_warning_shown:
 		$"Save Warning".show()
 		GameManager.save_warning_shown = true
+	if GameManager.tutorial_is(GameManager.Tutorial.GO_TO_GROVE):
+		GameManager.advance_tutorial()
 	$Shop.item_purchased.connect($Inventory.add_inventory_item)
 	$Shop.item_purchased.connect(GameManager.add_unlocked_item)
 	$Inventory.inventory_opened.connect(cancel_placing)
@@ -121,6 +122,8 @@ func cancel_placing():
 	show_grid = false
 
 func confirm_placement(snapped_pos: Vector2):
+	if GameManager.tutorial_is(GameManager.Tutorial.PLACE_ITEM):
+		GameManager.advance_tutorial()
 	#mark that the cell is now filled
 	var cell = get_cell(snapped_pos)
 	already_filled_cells[cell] = item_getting_placed
@@ -156,6 +159,8 @@ func on_harvest_food_requested(plant):
 
 
 func _on_back_arrow_pressed() -> void:
+	if GameManager.tutorial_is(GameManager.Tutorial.INTRO):
+		GameManager.advance_tutorial()
 	get_tree().change_scene_to_file("res://Scenes/temp_exp_&_coin_gain.tscn")
 
 func _on_ok_pressed() -> void:

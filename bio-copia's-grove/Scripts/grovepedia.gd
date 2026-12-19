@@ -32,7 +32,7 @@ var lock_texture = preload("res://Assets/lock.png")
 @onready var right_page: Node2D = $"Pages/Right Page"
 @onready var entry_information: Node2D = $"Pages/Entry Information"
 var pages_open = false
-var plants_sprites_shown
+var plants_animals_shown
 var food_toys_shown
 
 var current_category: String
@@ -53,10 +53,12 @@ func _ready() -> void:
 			right_sprites[i].pressed.connect(on_entry_pressed.bind(1, i))
 
 func _on_grovepedia_pressed() -> void:
+	if GameManager.tutorial_is(GameManager.Tutorial.GO_TO_GROVEPEDIA):
+		GameManager.advance_tutorial()
 	if entry_information.visible == true:
 		close_entry()
 		return
-	plants_sprites_shown = false
+	plants_animals_shown = false
 	food_toys_shown = true
 	show_grovepedia_categories()
 	pages_open = false
@@ -78,24 +80,26 @@ func _on_back_arrow_pressed() -> void:
 	$"../Inventory".visible = true
 	$"../Placed Items".visible = true
 	$"../Animals".visible = true
+	if GameManager.tutorial_is(GameManager.Tutorial.READ_GROVEPEDIA):
+		GameManager.advance_tutorial()
 	
 
 func show_grovepedia_categories():
-	if plants_sprites_shown:
+	if plants_animals_shown:
 		disable_categories()
 		food_toys_shown = true
 		$Pages/Food.visible = true
 		$Pages/Toys.visible = true
 	elif food_toys_shown:
 		disable_categories()
-		plants_sprites_shown = true
+		plants_animals_shown = true
 		$Pages/Plants.visible = true
 		$Pages/Animals.visible = true
 	else:
 		disable_categories()
 
 func disable_categories():
-	plants_sprites_shown = false
+	plants_animals_shown = false
 	food_toys_shown = false
 	$Pages/Plants.visible = false
 	$Pages/Animals.visible = false
@@ -117,7 +121,7 @@ func _on_plants_pressed() -> void:
 	current_category = "plants"
 	page_set = plants_page_sets
 	current_set_index = 0
-	plants_sprites_shown = false
+	plants_animals_shown = false
 	food_toys_shown = false
 	show_grovepedia_categories()
 	open_grovepedia_pages()
@@ -127,7 +131,7 @@ func _on_animals_pressed() -> void:
 	current_category = "animals"
 	page_set = animals_page_sets
 	current_set_index = 0
-	plants_sprites_shown = false
+	plants_animals_shown = false
 	food_toys_shown = false
 	show_grovepedia_categories()
 	open_grovepedia_pages()
@@ -137,7 +141,7 @@ func _on_food_pressed() -> void:
 	current_category = "food"
 	page_set = food_page_sets
 	current_set_index = 0
-	plants_sprites_shown = false
+	plants_animals_shown = false
 	food_toys_shown = false
 	show_grovepedia_categories()
 	open_grovepedia_pages()
@@ -147,7 +151,7 @@ func _on_toys_pressed() -> void:
 	current_category = "toys"
 	page_set = toys_page_sets
 	current_set_index = 0
-	plants_sprites_shown = false
+	plants_animals_shown = false
 	food_toys_shown = false
 	show_grovepedia_categories()
 	open_grovepedia_pages()
@@ -159,15 +163,15 @@ func _on_previous_page_pressed() -> void:
 		return
 	if food_toys_shown:
 		show_grovepedia_categories()
-		plants_sprites_shown = true
+		plants_animals_shown = true
 		food_toys_shown = false
 	elif pages_open:
 		previous_page_set()
 
 func _on_next_page_pressed() -> void:
-	if plants_sprites_shown:
+	if plants_animals_shown:
 		show_grovepedia_categories()
-		plants_sprites_shown = false
+		plants_animals_shown = false
 		food_toys_shown = true
 	elif pages_open:
 		next_page_set()
@@ -179,7 +183,7 @@ func previous_page_set():
 	else:
 		if pages_open:
 			open_grovepedia_pages()
-			plants_sprites_shown = false
+			plants_animals_shown = false
 			food_toys_shown = true
 			show_grovepedia_categories()
 

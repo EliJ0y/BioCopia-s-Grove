@@ -1,0 +1,70 @@
+[gd_scene format=3 uid="uid://csbwo74hyp43c"]
+
+[ext_resource type="Script" uid="uid://cyq0hyuq6g7rk" path="res://Scripts/tutorial.gd" id="1_tpiwi"]
+[ext_resource type="Texture2D" uid="uid://buqiwrbqubjuh" path="res://Assets/Shop Slot Background.PNG" id="2_8a5yq"]
+
+[node name="Tutorial UI" type="CanvasLayer" unique_id=1592924319]
+layer = 100
+script = ExtResource("1_tpiwi")
+
+[node name="Tutorial Panel" type="Sprite2D" parent="." unique_id=1718274977]
+position = Vector2(270, 170)
+scale = Vector2(0.4, 0.4)
+texture = ExtResource("2_8a5yq")
+centered = false
+
+[node name="Tutorial Text" type="Label" parent="Tutorial Panel" unique_id=855469606]
+custom_minimum_size = Vector2(1700, 700)
+custom_maximum_size = Vector2(1700, 700)
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -850.0
+offset_top = -460.0
+offset_right = 850.0
+offset_bottom = 240.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_colors/font_color = Color(0, 0, 0, 1)
+theme_override_font_sizes/font_size = 75
+text = "Introduction:
+
+Welcome to your very own grove! Before doing anything here though, you first need to complete some levels. Click that arrow on the top left and click a level."
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="Skip Button" type="Button" parent="Tutorial Panel" unique_id=205272131]
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -270.0
+offset_top = -220.0
+offset_right = 270.0
+offset_bottom = -100.0
+grow_horizontal = 2
+grow_vertical = 0
+theme_override_font_sizes/font_size = 80
+text = "Skip Tutorial"
+
+[node name="Finish Button" type="Button" parent="Tutorial Panel" unique_id=2035758139]
+visible = false
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -300.0
+offset_top = -220.0
+offset_right = 300.0
+offset_bottom = -100.0
+grow_horizontal = 2
+grow_vertical = 0
+theme_override_font_sizes/font_size = 80
+text = "Finish Tutorial"
+
+[connection signal="pressed" from="Tutorial Panel/Skip Button" to="." method="_on_skip_button_pressed"]
+[connection signal="pressed" from="Tutorial Panel/Finish Button" to="." method="_on_finish_button_pressed"]

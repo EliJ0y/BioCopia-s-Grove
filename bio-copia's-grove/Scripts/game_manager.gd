@@ -1,6 +1,11 @@
 extends Node
 
 const save_path = "user://savegame.json"
+enum Tutorial {INTRO, PRESS_LEVEL, GO_TO_GROVE, GO_TO_PLANTS_SHOP, BUY_PLANT, GO_TO_ANIMALS_SHOP, BUY_ANIMAL_ITEM, GO_TO_GROVEPEDIA, READ_GROVEPEDIA, GO_TO_INVENTORY, PLACE_ITEM, EXPLANATION, TUTORIAL_FINISHED}
+signal tutorial_stage_changed(stage)
+var current_tutorial_stage: Tutorial = Tutorial.INTRO
+var tutorial_skipped_or_completed = false
+
 const shops = [
 	preload("res://Resources/Plants Shop/plants_shop_items.tres"),
 	preload("res://Resources/Animals Shop/animals_shop_items.tres")
@@ -20,7 +25,7 @@ var displayed_exp: int = 0
 var base_exp = 100
 var exp_growth = 100
 var exp_curve = 1.5
-var total_coins: int = 200
+var total_coins: int = 0
 
 var unlocked_items: Array[String]
 var inventory_items: Array[String]
@@ -87,6 +92,8 @@ func is_item_placed(item: ShopItemsResource) -> bool:
 	return false
 
 func save_game():
+	if !tutorial_skipped_or_completed:
+		return
 	var data = {
 		"save": 1,
 		"levels_played": levels_played,
@@ -107,7 +114,8 @@ func save_game():
 		"visiting_animals": visiting_animals,
 		"last_visitor_check": last_visitor_check,
 		"visitor_last_departure": visitor_last_departure,
-		"animal_visit_counts": animal_visit_counts
+		"animal_visit_counts": animal_visit_counts,
+		"tutorial_skipped_or_completed": tutorial_skipped_or_completed
 	}
 	
 	var file = FileAccess.open(save_path, FileAccess.WRITE)
@@ -130,7 +138,7 @@ func load_game():
 	displayed_exp_level = int(data.get("displayed_exp_level", 1))
 	current_exp = int(data.get("exp", 0))
 	displayed_exp = int(data.get("displayed_exp", 0))
-	total_coins = int(data.get("coins", 200))
+	total_coins = int(data.get("coins", 0))
 	unlocked_items.assign(data.get("unlocked_items", []))
 	inventory_items.assign(data.get("inventory", []))
 	placed_items.assign(data.get("placed_items", []))
@@ -147,6 +155,9 @@ func load_game():
 	last_visitor_check = float(data.get("last_visitor_check", 0.0))
 	visitor_last_departure = data.get("visitor_last_departure", {})
 	animal_visit_counts = data.get("animal_visit_counts", {})
+	tutorial_skipped_or_completed = data.get("tutorial_skipped_or_completed", false)
+	if tutorial_skipped_or_completed:
+		current_tutorial_stage = Tutorial.TUTORIAL_FINISHED
 
 func reset_game():
 	levels_played = 0
@@ -155,7 +166,7 @@ func reset_game():
 	displayed_exp_level = 1
 	current_exp = 0
 	displayed_exp = 0
-	total_coins = 200
+	total_coins = 0
 	unlocked_items.clear()
 	inventory_items.clear()
 	placed_items.clear()
@@ -168,16 +179,40 @@ func reset_game():
 	last_visitor_check = get_time_now()
 	visitor_last_departure.clear()
 	animal_visit_counts.clear()
+	current_tutorial_stage = Tutorial.INTRO
+	tutorial_skipped_or_completed = false
+	tutorial_stage_changed.emit(current_tutorial_stage)
 	
 	if FileAccess.file_exists(save_path):
 		DirAccess.remove_absolute(save_path)
 	get_tree().reload_current_scene()
 
+
+func advance_tutorial():
+	if current_tutorial_stage < Tutorial.TUTORIAL_FINISHED:
+		current_tutorial_stage += 1
+		tutorial_stage_changed.emit(current_tutorial_stage)
+
+func skip_or_complete_tutorial():
+	current_tutorial_stage = Tutorial.TUTORIAL_FINISHED
+	tutorial_skipped_or_completed = true
+	save_game()
+	tutorial_stage_changed.emit(current_tutorial_stage)
+
+func tutorial_is(stage: Tutorial) -> bool:
+	return current_tutorial_stage == stage
+
+func is_plants_shop_item(item: ShopItemsResource) -> bool:
+	return shops[0].items_array.has(item)
+
+func is_animals_shop_item(item: ShopItemsResource) -> bool:
+	return shops[1].items_array.has(item)
+
+
 #saves the game when player closes the window
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_WM_CLOSE_REQUEST:
 		save_game()
-
 
 func levels_remaining(item: ShopItemsResource) -> int:
 	return maxi(0, item.levels_to_unlock - levels_played)

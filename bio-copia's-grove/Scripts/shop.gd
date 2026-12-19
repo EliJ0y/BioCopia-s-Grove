@@ -16,6 +16,12 @@ func _ready() -> void:
 		slot.item_purchased.connect(on_item_purchased)
 
 func on_item_purchased(item: ShopItemsResource):
+	if GameManager.tutorial_is(GameManager.Tutorial.BUY_PLANT):
+		if GameManager.is_plants_shop_item(item):
+			GameManager.advance_tutorial()
+	if GameManager.tutorial_is(GameManager.Tutorial.BUY_ANIMAL_ITEM):
+		if GameManager.is_animals_shop_item(item):
+			GameManager.advance_tutorial()
 	item_purchased.emit(item)
 
 func _on_shop_icon_pressed() -> void:
@@ -26,10 +32,14 @@ func _on_shop_icon_pressed() -> void:
 	$"../Animals".visible = false
 
 func _on_plant_shop_button_pressed() -> void:
+	if GameManager.tutorial_is(GameManager.Tutorial.GO_TO_PLANTS_SHOP):
+		GameManager.advance_tutorial()
 	margin_container.visible = true
 	show_shop_items(plants_shop_items.items_array)
 
 func _on_animals_shop_button_pressed() -> void:
+	if GameManager.tutorial_is(GameManager.Tutorial.GO_TO_ANIMALS_SHOP):
+		GameManager.advance_tutorial()
 	margin_container.visible = true
 	show_shop_items(animals_shop_items.items_array)
 

@@ -19,6 +19,8 @@ func _ready() -> void:
 	update_inventory()
 
 func _on_inventory_icon_pressed() -> void:
+	if GameManager.tutorial_is(GameManager.Tutorial.GO_TO_INVENTORY):
+		GameManager.advance_tutorial()
 	inventory_opened.emit()
 	$Background.visible = true
 	$NinePatchRect.visible = true
