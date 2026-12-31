@@ -63,7 +63,20 @@ var visitor_last_departure: Dictionary
 var animal_visit_counts: Dictionary
 
 
+#cheats
+var game_time = 0.0
+var time_offset = 0.0
+var time_speed = 1.0:
+	set(value):
+		time_speed = value
+		update_visitor_timer_speed()
+var forced_visit_animals: Array[String] = []
+var visitor_timer: Timer
+var infinite_resources = false
+
+
 func _ready() -> void:
+	game_time = Time.get_unix_time_from_system()
 	if OS.has_feature("web") and not OS.is_userfs_persistent():
 		save_may_fail = true
 	
@@ -76,11 +89,18 @@ func _ready() -> void:
 	calculate_wellbeing_rating()
 	
 	catchup_visitors()
-	var visitor_timer = Timer.new()
+	visitor_timer = Timer.new()
 	visitor_timer.wait_time = check_per_seconds
 	visitor_timer.timeout.connect(on_visitor_timer_timeout)
 	add_child(visitor_timer)
 	visitor_timer.start()
+
+func _process(delta: float) -> void:
+	game_time += delta * time_speed
+	if infinite_resources:
+		total_coins = maxi(total_coins, 999)
+		lifetime_exp = maxi(lifetime_exp, 999)
+
 
 func get_item(item_name: String) -> ShopItemsResource:
 	return item_lookup.get(item_name)
@@ -115,7 +135,8 @@ func save_game():
 		"last_visitor_check": last_visitor_check,
 		"visitor_last_departure": visitor_last_departure,
 		"animal_visit_counts": animal_visit_counts,
-		"tutorial_skipped_or_completed": tutorial_skipped_or_completed
+		"tutorial_skipped_or_completed": tutorial_skipped_or_completed,
+		"time_offset": game_time - Time.get_unix_time_from_system()
 	}
 	
 	var file = FileAccess.open(save_path, FileAccess.WRITE)
@@ -158,6 +179,8 @@ func load_game():
 	tutorial_skipped_or_completed = data.get("tutorial_skipped_or_completed", false)
 	if tutorial_skipped_or_completed:
 		current_tutorial_stage = Tutorial.TUTORIAL_FINISHED
+	time_offset = float(data.get("time_offset", 0.0))
+	game_time = Time.get_unix_time_from_system() + time_offset
 
 func reset_game():
 	levels_played = 0
@@ -182,6 +205,7 @@ func reset_game():
 	current_tutorial_stage = Tutorial.INTRO
 	tutorial_skipped_or_completed = false
 	tutorial_stage_changed.emit(current_tutorial_stage)
+	game_time = Time.get_unix_time_from_system()
 	
 	if FileAccess.file_exists(save_path):
 		DirAccess.remove_absolute(save_path)
@@ -239,7 +263,7 @@ func add_exp(amount: int):
 
 
 func get_time_now() -> float:
-	return Time.get_unix_time_from_system()
+	return game_time
 
 func get_stage(texture_count: int, grow_duration: float, started_at_time: float) -> int:
 	if texture_count == 0:
@@ -331,9 +355,11 @@ func run_visitor_tick(at_time: float) -> bool:
 	#work out which animals can visit, higher chance prioritised
 	var possible_visitors: Array[AnimalsResource]
 	for animal in animals:
+		var forced = forced_visit_animals.has(animal.animal_name)
 		var last_departure = float(visitor_last_departure.get(animal.animal_name, 0.0))
 		var visit_cooldown_expired = at_time >= last_departure + animal.visit_cooldown
-		if can_animal_visit(animal) and not is_animal_visiting(animal) and visit_cooldown_expired:
+		var normal_ok = can_animal_visit(animal) and visit_cooldown_expired
+		if (forced or normal_ok) and not is_animal_visiting(animal):
 			possible_visitors.append(animal)
 	possible_visitors.shuffle()
 	possible_visitors.sort_custom(func(a, b): return get_visit_chance(a) > get_visit_chance(b))
@@ -342,7 +368,8 @@ func run_visitor_tick(at_time: float) -> bool:
 	for animal in possible_visitors:
 		if free_places.is_empty():
 			break
-		if randf() < get_visit_chance(animal):
+		var forced = forced_visit_animals.has(animal.animal_name)
+		if forced or randf() < get_visit_chance(animal):
 			var place = free_places.pick_random()
 			free_places.erase(place)
 			
@@ -355,6 +382,12 @@ func run_visitor_tick(at_time: float) -> bool:
 			add_unlocked_animal(animal)
 			changed = true
 	return changed
+
+func update_visitor_timer_speed():
+	if visitor_timer == null:
+		return
+	visitor_timer.wait_time = check_per_seconds / maxf(time_speed, 0.01)
+	visitor_timer.start()
 
 func on_visitor_timer_timeout():
 	var now = get_time_now()

@@ -3,6 +3,10 @@ extends Node2D
 @onready var coin_amount: Label = $"Control/Coins/Coin Amount"
 @onready var exp_bar: ProgressBar = $"Exp Bar"
 @onready var wellbeing_rating: Label = $"Control/Wellbeing Rating"
+@onready var owner_name: LineEdit = $"Control/Owner Name BG/Owner Name"
+var hover_style = StyleBoxFlat.new()
+var empty_style = StyleBoxEmpty.new()
+
 
 var cell_size = Vector2(64, 64)
 var top_left_corner = Vector2(60, 490)
@@ -32,6 +36,12 @@ func _ready() -> void:
 	$Inventory.inventory_opened.connect(cancel_placing)
 	$Inventory.item_to_place.connect(placing_items)
 	load_placed_items()
+	
+	hover_style.bg_color = Color(0.0, 0.0, 0.0, 0.2)
+	owner_name.add_theme_stylebox_override("normal", empty_style)
+	owner_name.add_theme_stylebox_override("focus", empty_style)
+	owner_name.mouse_entered.connect(_on_owner_name_mouse_entered)
+	owner_name.mouse_exited.connect(_on_owner_name_mouse_exited)
 
 # Called every frame. 'delta' is the elapsed time since the previous frame.
 func _process(delta: float) -> void:
@@ -169,3 +179,19 @@ func _on_ok_pressed() -> void:
 func _on_growth_timer_timeout() -> void:
 	for node in already_filled_cells.values():
 		node.update_growth()
+
+
+func _on_owner_name_mouse_entered() -> void:
+	owner_name.add_theme_stylebox_override("normal", hover_style)
+
+func _on_owner_name_mouse_exited() -> void:
+	if not owner_name.has_focus():
+		owner_name.add_theme_stylebox_override("normal", empty_style)
+
+func _on_owner_name_text_submitted(new_text: String) -> void:
+	owner_name.release_focus()
+
+func _on_owner_name_focus_exited() -> void:
+	var mouse_inside = Rect2(Vector2.ZERO, owner_name.size).has_point(owner_name.get_local_mouse_position())
+	if not mouse_inside:
+		owner_name.add_theme_stylebox_override("normal", empty_style)

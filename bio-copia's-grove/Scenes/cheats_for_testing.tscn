@@ -1,0 +1,111 @@
+[gd_scene format=3 uid="uid://dbaqimgyl04b7"]
+
+[ext_resource type="Script" uid="uid://c6dpmr12dqqaf" path="res://Scripts/cheats_for_testing.gd" id="1_71fve"]
+[ext_resource type="Texture2D" uid="uid://emtjhmitdn18" path="res://Assets/Green Midground.png" id="1_bsnc8"]
+
+[node name="Cheats For Testing" type="Node2D" unique_id=402113816]
+script = ExtResource("1_71fve")
+
+[node name="Button" type="Button" parent="." unique_id=1619718373]
+offset_left = 12.0
+offset_top = 631.0
+offset_right = 153.0
+offset_bottom = 709.0
+theme_override_font_sizes/font_size = 25
+text = "Cheats
+For Testing"
+
+[node name="Panel" type="Node2D" parent="." unique_id=692256825]
+visible = false
+
+[node name="Sprite2D" type="Sprite2D" parent="Panel" unique_id=1055324064]
+position = Vector2(314.5, 577)
+scale = Vector2(0.16197914, 0.24259259)
+texture = ExtResource("1_bsnc8")
+
+[node name="Labels" type="Node2D" parent="Panel" unique_id=548333397]
+
+[node name="Label" type="Label" parent="Panel/Labels" unique_id=574893491]
+offset_left = 174.99995
+offset_top = 457.0
+offset_right = 313.99994
+offset_bottom = 492.0
+theme_override_font_sizes/font_size = 25
+text = "Time Speed"
+
+[node name="Label2" type="Label" parent="Panel/Labels" unique_id=792053991]
+offset_left = 174.99995
+offset_top = 507.0
+offset_right = 356.99994
+offset_bottom = 542.0
+theme_override_font_sizes/font_size = 25
+text = "Spawn Squirrel"
+
+[node name="Label3" type="Label" parent="Panel/Labels" unique_id=131178390]
+offset_left = 174.99995
+offset_top = 557.0
+offset_right = 356.99994
+offset_bottom = 592.0
+theme_override_font_sizes/font_size = 25
+text = "Spawn Raven"
+
+[node name="Label4" type="Label" parent="Panel/Labels" unique_id=1470755747]
+offset_left = 174.99995
+offset_top = 607.0
+offset_right = 356.99994
+offset_bottom = 642.0
+theme_override_font_sizes/font_size = 25
+text = "Spawn Wolf"
+
+[node name="Label5" type="Label" parent="Panel/Labels" unique_id=1898664595]
+offset_left = 174.99995
+offset_top = 657.0
+offset_right = 356.99994
+offset_bottom = 692.0
+theme_override_font_sizes/font_size = 25
+text = "Inf Coins & EXP"
+
+[node name="Counters" type="Node2D" parent="Panel" unique_id=1957232765]
+
+[node name="SpinBox" type="SpinBox" parent="Panel/Counters" unique_id=1950997058]
+offset_left = 375.0
+offset_top = 457.0
+offset_right = 461.5
+offset_bottom = 488.0
+max_value = 5.0
+step = 0.25
+update_on_text_changed = true
+
+[node name="SpinBox2" type="SpinBox" parent="Panel/Counters" unique_id=615066954]
+offset_left = 375.0
+offset_top = 507.0
+offset_right = 461.5
+offset_bottom = 538.0
+max_value = 1.0
+update_on_text_changed = true
+
+[node name="SpinBox3" type="SpinBox" parent="Panel/Counters" unique_id=2131330099]
+offset_left = 375.0
+offset_top = 557.0
+offset_right = 461.5
+offset_bottom = 588.0
+max_value = 1.0
+update_on_text_changed = true
+
+[node name="SpinBox4" type="SpinBox" parent="Panel/Counters" unique_id=1064448139]
+offset_left = 375.0
+offset_top = 607.0
+offset_right = 461.5
+offset_bottom = 638.0
+max_value = 1.0
+update_on_text_changed = true
+
+[node name="SpinBox5" type="SpinBox" parent="Panel/Counters" unique_id=1546326546]
+offset_left = 375.0
+offset_top = 657.0
+offset_right = 461.5
+offset_bottom = 688.0
+max_value = 1.0
+update_on_text_changed = true
+
+[connection signal="pressed" from="Button" to="." method="_on_button_pressed"]
