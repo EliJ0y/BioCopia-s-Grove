@@ -305,6 +305,15 @@ func calculate_wellbeing_rating():
 	var bonus = (number_of_unique_plants_bonus * number_of_unique_plants) + (number_of_plants_bonus * sqrt(duplicate_plants))
 	wellbeing_rating = roundi(total_aesthetics * (1.0 + bonus))
 
+func remove_from_wellbeing_rating(plant: ShopItemsResource):
+	total_aesthetics = maxi(0, total_aesthetics - plant.aesthetics_rating)
+	number_of_plants = maxi(0, number_of_plants - 1)
+	var other_same_name_plants = placed_items.filter(func(e): return e["name"] == plant.item_name and e.get("wellbeing_counted", false))
+	if other_same_name_plants.is_empty() and unique_plants.has(plant):
+		unique_plants.erase(plant)
+		number_of_unique_plants = maxi(0, number_of_unique_plants - 1)
+	calculate_wellbeing_rating()
+
 
 func get_animal(animal_name: String):
 	for animal in animals:

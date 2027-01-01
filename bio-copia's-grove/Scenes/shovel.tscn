@@ -1,0 +1,112 @@
+[gd_scene format=3 uid="uid://bj0aj5h40fij5"]
+
+[ext_resource type="Texture2D" uid="uid://cv4vq5rlvdvgj" path="res://Assets/spade.png" id="1_lyedo"]
+[ext_resource type="Script" uid="uid://dqyurfcv72808" path="res://Scripts/shovel.gd" id="1_o1hr1"]
+[ext_resource type="Texture2D" uid="uid://buqiwrbqubjuh" path="res://Assets/Shop Slot Background.PNG" id="3_m4ff3"]
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_tthjg"]
+texture = ExtResource("3_m4ff3")
+
+[node name="Shovel" type="Node2D" unique_id=1978687323]
+script = ExtResource("1_o1hr1")
+
+[node name="Shovel" type="TextureButton" parent="." unique_id=1531407571]
+offset_left = 180.0
+offset_top = 600.0
+offset_right = 692.0
+offset_bottom = 1112.0
+scale = Vector2(0.2, 0.2)
+texture_normal = ExtResource("1_lyedo")
+
+[node name="CanvasLayer" type="CanvasLayer" parent="." unique_id=525002115]
+layer = 10
+
+[node name="Cursor Shovel" type="Sprite2D" parent="CanvasLayer" unique_id=231767013]
+visible = false
+scale = Vector2(0.2, 0.2)
+texture = ExtResource("1_lyedo")
+offset = Vector2(150, -150)
+
+[node name="Panel" type="Panel" parent="CanvasLayer" unique_id=1112597550]
+visible = false
+z_index = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -223.5
+offset_top = -100.0
+offset_right = 223.5
+offset_bottom = 100.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_styles/panel = SubResource("StyleBoxTexture_tthjg")
+
+[node name="Refunded Coins" type="Label" parent="CanvasLayer/Panel" unique_id=572083542]
+layout_mode = 1
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -180.5
+offset_top = 16.0
+offset_right = 181.5
+offset_bottom = 50.0
+grow_horizontal = 2
+theme_override_colors/font_color = Color(0, 0, 0, 1)
+theme_override_font_sizes/font_size = 24
+text = "You will receive __ coins back"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Dig up?" type="Label" parent="CanvasLayer/Panel" unique_id=372688063]
+layout_mode = 1
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -180.5
+offset_top = 62.0
+offset_right = 181.5
+offset_bottom = 96.0
+grow_horizontal = 2
+theme_override_colors/font_color = Color(0, 0, 0, 1)
+theme_override_font_sizes/font_size = 24
+text = "Remove/dig it up?"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Yes" type="Button" parent="CanvasLayer/Panel" unique_id=1453303885]
+layout_mode = 1
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -95.5
+offset_top = -56.0
+offset_right = -41.5
+offset_bottom = -14.0
+grow_horizontal = 2
+grow_vertical = 0
+theme_override_font_sizes/font_size = 24
+text = "Yes"
+
+[node name="No" type="Button" parent="CanvasLayer/Panel" unique_id=2095995058]
+layout_mode = 1
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = 41.5
+offset_top = -56.0
+offset_right = 89.5
+offset_bottom = -14.0
+grow_horizontal = 2
+grow_vertical = 0
+theme_override_font_sizes/font_size = 24
+text = "No"
+
+[connection signal="pressed" from="Shovel" to="." method="_on_shovel_pressed"]
+[connection signal="pressed" from="CanvasLayer/Panel/Yes" to="." method="_on_yes_pressed"]
+[connection signal="pressed" from="CanvasLayer/Panel/No" to="." method="_on_no_pressed"]

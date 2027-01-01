@@ -7,12 +7,11 @@ func _ready() -> void:
 	GameManager.tutorial_stage_changed.connect(update_tutorial_panel)
 	update_tutorial_panel()
 
-func update_tutorial_panel(stage = null):
+func update_tutorial_panel():
 	if GameManager.tutorial_is(GameManager.Tutorial.TUTORIAL_FINISHED):
 		$".".hide()
 	$"Tutorial Panel/Skip Button".hide()
 	$"Tutorial Panel/Finish Button".hide()
-	var tutorial_stage = GameManager.current_tutorial_stage
 	if GameManager.tutorial_is(GameManager.Tutorial.INTRO):
 		$".".show()
 		$"Tutorial Panel/Skip Button".show()

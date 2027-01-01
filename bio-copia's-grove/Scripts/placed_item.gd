@@ -1,5 +1,6 @@
 extends TextureButton
 
+signal move_requested(item_node)
 signal harvest_food_requested(plant)
 
 enum Phase {PLANT_GROWING, FINISHED_GROWING, FOOD_GROWING, FOOD_READY, FOOD_HARVESTED}
@@ -98,7 +99,7 @@ func get_action_cost() -> int:
 			return item.food_regrow_cost
 	return 0
 
-func refresh_panel(new_amount = 0):
+func refresh_panel():
 	if item_being_placed == null or not item_being_placed.growable:
 		return
 	var can_spend_exp = phase in [Phase.PLANT_GROWING, Phase.FOOD_GROWING, Phase.FOOD_HARVESTED]
@@ -128,14 +129,25 @@ func refresh_panel(new_amount = 0):
 
 
 func _on_pressed() -> void:
-	if not item_being_placed.growable:
-		return
-	if $Panel.visible:
+	if $Panel.visible or $Panel2.visible:
 		$Panel.hide()
-	else:
-		refresh_panel()
-		$Panel.show()
-		move_to_front()
+		$Panel2.hide()
+		return
+	if can_be_moved():
+		show_move_panel()
+	elif item_being_placed.growable:
+		show_info_panel()
+
+func show_move_panel():
+	var is_plant = item_being_placed.growable
+	$Panel2/Grown_Harvested.visible = is_plant
+	$Panel2.show()
+	move_to_front()
+
+func show_info_panel():
+	refresh_panel()
+	$Panel.show()
+	move_to_front()
 
 func _on_yes_pressed() -> void:
 	if is_speeding_up:
@@ -233,3 +245,30 @@ func format_time(total_seconds: int) -> String:
 	if minutes > 0:
 		return "%dm %02ds" % [minutes, seconds]
 	return "%0ds" % [seconds]
+
+
+#moving already placed things
+func can_be_moved() -> bool:
+	if is_speeding_up:
+		return false
+	if not item_being_placed.growable:
+		return true
+	return phase in [Phase.FINISHED_GROWING, Phase.FOOD_HARVESTED]
+
+func _on_move_pressed() -> void:
+	$Panel2.hide()
+	move_requested.emit(self)
+
+func _on_stay_pressed() -> void:
+	$Panel2.hide()
+	if phase == Phase.FOOD_HARVESTED:
+		show_info_panel()
+
+func start_carrying():
+	mouse_filter = Control.MOUSE_FILTER_IGNORE
+	$Panel.hide()
+	$Panel2.hide()
+	move_to_front()
+
+func after_move():
+	item_placed()

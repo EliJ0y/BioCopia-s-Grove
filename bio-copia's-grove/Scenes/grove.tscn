@@ -12,6 +12,7 @@
 [ext_resource type="PackedScene" uid="uid://dojifuisek8ip" path="res://Scenes/game_manager.tscn" id="11_pjb1j"]
 [ext_resource type="PackedScene" uid="uid://dt5xvyvtwxums" path="res://Scenes/grovepedia.tscn" id="12_kln5w"]
 [ext_resource type="PackedScene" uid="uid://dbaqimgyl04b7" path="res://Scenes/cheats_for_testing.tscn" id="12_nsnxl"]
+[ext_resource type="PackedScene" uid="uid://bj0aj5h40fij5" path="res://Scenes/shovel.tscn" id="12_ofg1g"]
 [ext_resource type="PackedScene" uid="uid://bbbsyltg018gu" path="res://Scenes/animals.tscn" id="12_uqjfs"]
 
 [node name="Grove" type="Node2D" unique_id=72831343]
@@ -107,6 +108,8 @@ theme_override_font_sizes/font_size = 50
 [node name="Inventory" parent="." unique_id=893937814 instance=ExtResource("11_nsnxl")]
 
 [node name="Grovepedia" parent="." unique_id=984212147 instance=ExtResource("12_kln5w")]
+
+[node name="Shovel" parent="." unique_id=1978687323 instance=ExtResource("12_ofg1g")]
 
 [node name="Cheats For Testing" parent="." unique_id=402113816 instance=ExtResource("12_nsnxl")]
 

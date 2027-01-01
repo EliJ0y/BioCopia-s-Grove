@@ -23,6 +23,11 @@ var item_to_be_placed: ShopItemsResource
 var item_getting_placed: TextureButton
 var already_filled_cells = {}
 
+var item_being_moved: TextureButton
+var move_origin_cell: Vector2i
+
+var digging_mode = false
+
 
 # Called when the node enters the scene tree for the first time.
 func _ready() -> void:
@@ -35,22 +40,29 @@ func _ready() -> void:
 	$Shop.item_purchased.connect(GameManager.add_unlocked_item)
 	$Inventory.inventory_opened.connect(cancel_placing)
 	$Inventory.item_to_place.connect(placing_items)
+	$Shovel.dig_mode_toggled.connect(on_dig_mode_toggled)
+	$Shovel.dig_confirmed.connect(dig_item)
 	load_placed_items()
 	
 	hover_style.bg_color = Color(0.0, 0.0, 0.0, 0.2)
 	owner_name.add_theme_stylebox_override("normal", empty_style)
 	owner_name.add_theme_stylebox_override("focus", empty_style)
-	owner_name.mouse_entered.connect(_on_owner_name_mouse_entered)
-	owner_name.mouse_exited.connect(_on_owner_name_mouse_exited)
 
 # Called every frame. 'delta' is the elapsed time since the previous frame.
 func _process(delta: float) -> void:
 	coin_amount.text = str(GameManager.total_coins)
 	$"Control/Wellbeing Rating".text = "Wellbeing: " + str(int(GameManager.wellbeing_rating))
-	if item_getting_placed != null:
+	var carried_item
+	if item_being_moved != null:
+		carried_item = item_being_moved
+	else:
+		carried_item = item_getting_placed
+	if carried_item != null:
 		var snapped_position = snap_to_grid(get_global_mouse_position())
-		item_getting_placed.position = snapped_position + (cell_size / 2) - (item_getting_placed.size / 2)
-		item_getting_placed.set_tint(is_valid_position(snapped_position))
+		carried_item.position = snapped_position + (cell_size / 2) - (carried_item.size / 2)
+		carried_item.set_tint(is_valid_position(snapped_position))
+	if digging_mode:
+		update_dig_glow()
 
 func load_placed_items():
 	await get_tree().process_frame
@@ -66,6 +78,7 @@ func load_placed_items():
 		node.item_placed()
 		node.saved_entry = entry
 		node.harvest_food_requested.connect(on_harvest_food_requested)
+		node.move_requested.connect(on_move_requested)
 		if not entry.has("planted_at_time"):
 			entry["planted_at_time"] = GameManager.get_time_now()
 		node.start_growing(float(entry["planted_at_time"]))
@@ -112,6 +125,22 @@ func placing_items(item: ShopItemsResource):
 	item_getting_placed.set_item_texture(item)
 
 func _unhandled_input(event: InputEvent) -> void:
+	if digging_mode:
+		if event.is_action_pressed("ui_cancel"):
+			stop_digging()
+		elif event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
+			var node = get_item_under_mouse()
+			if node != null and not node.is_speeding_up:
+				$Shovel.ask_to_dig(node, floori(node.item_being_placed.item_cost / 2.0))
+		return
+	if item_being_moved != null:
+		if event.is_action_pressed("ui_cancel"):
+			cancel_moving()
+		elif event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
+			var snapped_position = snap_to_grid(get_global_mouse_position())
+			if is_valid_position(snapped_position):
+				confirm_move(snapped_position)
+		return
 	if item_getting_placed == null:
 		return
 	if event.is_action_pressed("ui_cancel"):
@@ -124,6 +153,8 @@ func _unhandled_input(event: InputEvent) -> void:
 			confirm_placement(snapped_pos)
 
 func cancel_placing():
+	stop_digging()
+	cancel_moving()
 	if item_getting_placed == null:
 		return
 	item_getting_placed.queue_free()
@@ -148,6 +179,7 @@ func confirm_placement(snapped_pos: Vector2):
 	GameManager.placed_items.append(entry)
 	item_getting_placed.saved_entry = entry
 	item_getting_placed.harvest_food_requested.connect(on_harvest_food_requested)
+	item_getting_placed.move_requested.connect(on_move_requested)
 	#the func from placed_item scene
 	item_getting_placed.item_placed()
 	item_getting_placed.start_growing(planted_at_time)
@@ -195,3 +227,80 @@ func _on_owner_name_focus_exited() -> void:
 	var mouse_inside = Rect2(Vector2.ZERO, owner_name.size).has_point(owner_name.get_local_mouse_position())
 	if not mouse_inside:
 		owner_name.add_theme_stylebox_override("normal", empty_style)
+
+
+func on_move_requested(node):
+	if item_getting_placed != null or item_being_moved != null:
+		return
+	item_being_moved = node
+	move_origin_cell = Vector2i(int(node.saved_entry["x"]), int(node.saved_entry["y"]))
+	already_filled_cells.erase(move_origin_cell)
+	node.start_carrying()
+	show_grid = true
+
+func confirm_move(snapped_position: Vector2):
+	var cell = get_cell(snapped_position)
+	already_filled_cells[cell] = item_being_moved
+	item_being_moved.saved_entry["x"] = cell.x
+	item_being_moved.saved_entry["y"] = cell.y
+	item_being_moved.after_move()
+	item_being_moved = null
+	show_grid = false
+	GameManager.save_game()
+
+func cancel_moving():
+	if item_being_moved == null:
+		return
+	already_filled_cells[move_origin_cell] = item_being_moved
+	item_being_moved.position = top_left_corner + Vector2(move_origin_cell) * cell_size + cell_size / 2 - item_being_moved.size / 2
+	item_being_moved.item_placed()
+	item_being_moved = null
+	show_grid = false
+
+
+func on_dig_mode_toggled(active: bool):
+	if active:
+		start_digging()
+	else:
+		stop_digging()
+
+func start_digging():
+	cancel_placing()
+	digging_mode = true
+	show_grid = true
+	for node in already_filled_cells.values():
+		node.mouse_filter = Control.MOUSE_FILTER_IGNORE
+
+func stop_digging():
+	if not digging_mode:
+		return
+	digging_mode = false
+	show_grid = false
+	for node in already_filled_cells.values():
+		node.mouse_filter = Control.MOUSE_FILTER_STOP
+		node.set_tint(true)
+	$Shovel.set_active(false)
+
+func get_item_under_mouse():
+	var snapped_position = snap_to_grid(get_global_mouse_position())
+	if not is_inside_grid(snapped_position):
+		return null
+	return already_filled_cells.get(get_cell(snapped_position))
+
+func update_dig_glow():
+	var hovering_over_item = get_item_under_mouse()
+	for node in already_filled_cells.values():
+		node.set_tint(not (node == hovering_over_item or node == $Shovel.pending_node))
+
+func dig_item(node):
+	if node == null or not is_instance_valid(node):
+		return
+	var item = node.item_being_placed
+	GameManager.total_coins += floori(item.item_cost / 2.0)
+	var cell = Vector2i(int(node.saved_entry["x"]), int(node.saved_entry["y"]))
+	already_filled_cells.erase(cell)
+	GameManager.placed_items.erase(node.saved_entry)
+	if node.saved_entry.get("wellbeing_counted", false):
+		GameManager.remove_from_wellbeing_rating(item)
+	node.queue_free()
+	GameManager.save_game()
