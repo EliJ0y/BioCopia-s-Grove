@@ -1,0 +1,94 @@
+[gd_scene format=3 uid="uid://d2vrjriccilg1"]
+
+[ext_resource type="Texture2D" uid="uid://dcpfntu44j7sn" path="res://Assets/watering-can.png" id="1_7q057"]
+[ext_resource type="Script" uid="uid://sb7x1fo52ouk" path="res://Scripts/watering_can.gd" id="1_cql2i"]
+[ext_resource type="Texture2D" uid="uid://buqiwrbqubjuh" path="res://Assets/Shop Slot Background.PNG" id="3_l73o1"]
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_v4ryr"]
+texture = ExtResource("3_l73o1")
+
+[node name="Watering Can" type="Node2D" unique_id=1683218671]
+script = ExtResource("1_cql2i")
+
+[node name="Watering Can" type="TextureButton" parent="." unique_id=338703037]
+offset_left = 20.0
+offset_top = 150.0
+offset_right = 532.0
+offset_bottom = 662.0
+scale = Vector2(0.2, 0.2)
+texture_normal = ExtResource("1_7q057")
+
+[node name="CanvasLayer" type="CanvasLayer" parent="." unique_id=694486548]
+
+[node name="Cursor Watering Can" type="Sprite2D" parent="CanvasLayer" unique_id=612074591]
+visible = false
+scale = Vector2(0.2, 0.2)
+texture = ExtResource("1_7q057")
+offset = Vector2(-150, -100)
+
+[node name="Panel" type="Panel" parent="CanvasLayer" unique_id=25558278]
+visible = false
+z_index = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -223.5
+offset_top = -100.0
+offset_right = 223.5
+offset_bottom = 100.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_styles/panel = SubResource("StyleBoxTexture_v4ryr")
+
+[node name="Already Watered" type="Label" parent="CanvasLayer/Panel" unique_id=1780343088]
+layout_mode = 1
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -180.5
+offset_top = 16.0
+offset_right = 181.5
+offset_bottom = 50.0
+grow_horizontal = 2
+theme_override_colors/font_color = Color(0, 0, 0, 1)
+theme_override_font_sizes/font_size = 24
+text = "You have already watered this!"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Wait" type="Label" parent="CanvasLayer/Panel" unique_id=898476362]
+layout_mode = 1
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -180.5
+offset_top = 62.0
+offset_right = 181.5
+offset_bottom = 96.0
+grow_horizontal = 2
+theme_override_colors/font_color = Color(0, 0, 0, 1)
+theme_override_font_sizes/font_size = 24
+text = "Wait until tomorrow!"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Close" type="Button" parent="CanvasLayer/Panel" unique_id=439457736]
+layout_mode = 1
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -35.0
+offset_top = -56.0
+offset_right = 35.0
+offset_bottom = -14.0
+grow_horizontal = 2
+grow_vertical = 0
+theme_override_font_sizes/font_size = 24
+text = "Close"
+
+[connection signal="pressed" from="Watering Can" to="." method="_on_watering_can_pressed"]
+[connection signal="pressed" from="CanvasLayer/Panel/Close" to="." method="_on_close_pressed"]

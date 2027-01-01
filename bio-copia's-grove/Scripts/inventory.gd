@@ -28,6 +28,8 @@ func _on_inventory_icon_pressed() -> void:
 	$"../Grovepedia".visible = false
 	$"../Placed Items".visible = false
 	$"../Animals".visible = false
+	$"../Shovel".visible = false 
+	$"../Watering Can".visible = false
 
 func _on_back_arrow_pressed() -> void:
 	$Background.visible = false
@@ -35,6 +37,8 @@ func _on_back_arrow_pressed() -> void:
 	$"../Shop".visible = true
 	$"../Grovepedia".visible = true
 	$"../Placed Items".visible = true
+	$"../Shovel".visible = true
+	$"../Watering Can".visible = true
 	for slot in inventory_slots:
 		slot.hide_panel()
 
@@ -69,6 +73,8 @@ func slot_item_to_place(item: ShopItemsResource):
 	$"../Grovepedia".visible = true
 	$"../Placed Items".visible = true
 	$"../Animals".visible = true
+	$"../Shovel".visible = true
+	$"../Watering Can".visible = true
 	item_to_place.emit(item)
 
 func remove_placed_item(item: ShopItemsResource):

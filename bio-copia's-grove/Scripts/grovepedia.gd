@@ -1,5 +1,7 @@
 extends Node2D
 
+signal grovepedia_opened
+
 var plants_page_sets = [preload("res://Resources/Grovepedia Pages/Page Sets/plants_set_1.tres"),
 						preload("res://Resources/Grovepedia Pages/Page Sets/plants_set_2.tres")]
 var animals_page_sets = [preload("res://Resources/Grovepedia Pages/Page Sets/animals_set_1.tres")]
@@ -53,6 +55,7 @@ func _ready() -> void:
 			right_sprites[i].pressed.connect(on_entry_pressed.bind(1, i))
 
 func _on_grovepedia_pressed() -> void:
+	grovepedia_opened.emit()
 	if GameManager.tutorial_is(GameManager.Tutorial.GO_TO_GROVEPEDIA):
 		GameManager.advance_tutorial()
 	if entry_information.visible == true:
@@ -67,6 +70,8 @@ func _on_grovepedia_pressed() -> void:
 	$"../Inventory".visible = false
 	$"../Placed Items".visible = false
 	$"../Animals".visible = false
+	$"../Shovel".visible = false 
+	$"../Watering Can".visible = false
 
 func _on_back_arrow_pressed() -> void:
 	if entry_information.visible == true:
@@ -80,6 +85,8 @@ func _on_back_arrow_pressed() -> void:
 	$"../Inventory".visible = true
 	$"../Placed Items".visible = true
 	$"../Animals".visible = true
+	$"../Shovel".visible = true
+	$"../Watering Can".visible = true
 	if GameManager.tutorial_is(GameManager.Tutorial.READ_GROVEPEDIA):
 		GameManager.advance_tutorial()
 	

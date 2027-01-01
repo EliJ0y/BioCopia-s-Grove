@@ -27,6 +27,7 @@ var item_being_moved: TextureButton
 var move_origin_cell: Vector2i
 
 var digging_mode = false
+var watering_mode = false
 
 
 # Called when the node enters the scene tree for the first time.
@@ -38,10 +39,13 @@ func _ready() -> void:
 		GameManager.advance_tutorial()
 	$Shop.item_purchased.connect($Inventory.add_inventory_item)
 	$Shop.item_purchased.connect(GameManager.add_unlocked_item)
+	$Shop.shop_opened.connect(cancel_placing)
 	$Inventory.inventory_opened.connect(cancel_placing)
 	$Inventory.item_to_place.connect(placing_items)
+	$Grovepedia.grovepedia_opened.connect(cancel_placing)
 	$Shovel.dig_mode_toggled.connect(on_dig_mode_toggled)
 	$Shovel.dig_confirmed.connect(dig_item)
+	$"Watering Can".watering_mode_toggled.connect(on_watering_mode_toggled)
 	load_placed_items()
 	
 	hover_style.bg_color = Color(0.0, 0.0, 0.0, 0.2)
@@ -63,6 +67,8 @@ func _process(delta: float) -> void:
 		carried_item.set_tint(is_valid_position(snapped_position))
 	if digging_mode:
 		update_dig_glow()
+	if watering_mode:
+		update_watering_glow()
 
 func load_placed_items():
 	await get_tree().process_frame
@@ -133,6 +139,14 @@ func _unhandled_input(event: InputEvent) -> void:
 			if node != null and not node.is_speeding_up:
 				$Shovel.ask_to_dig(node, floori(node.item_being_placed.item_cost / 2.0))
 		return
+	if watering_mode:
+		if event.is_action_pressed("ui_cancel"):
+			stop_watering()
+		elif event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
+			var node = get_item_under_mouse()
+			if node != null and not node.is_speeding_up:
+				water_item(node)
+		return
 	if item_being_moved != null:
 		if event.is_action_pressed("ui_cancel"):
 			cancel_moving()
@@ -154,6 +168,7 @@ func _unhandled_input(event: InputEvent) -> void:
 
 func cancel_placing():
 	stop_digging()
+	stop_watering()
 	cancel_moving()
 	if item_getting_placed == null:
 		return
@@ -303,4 +318,55 @@ func dig_item(node):
 	if node.saved_entry.get("wellbeing_counted", false):
 		GameManager.remove_from_wellbeing_rating(item)
 	node.queue_free()
+	GameManager.save_game()
+
+
+func on_watering_mode_toggled(active: bool):
+	if active:
+		start_watering()
+	else:
+		stop_watering()
+
+func start_watering():
+	cancel_placing()
+	watering_mode = true
+	show_grid = true
+	for node in already_filled_cells.values():
+		node.mouse_filter = Control.MOUSE_FILTER_IGNORE
+
+func stop_watering():
+	if not watering_mode:
+		return
+	watering_mode = false
+	show_grid = false
+	for node in already_filled_cells.values():
+		node.mouse_filter = Control.MOUSE_FILTER_STOP
+		node.set_tint(true)
+	$"Watering Can".set_active(false)
+
+func update_watering_glow():
+	var hovering_over_item = get_item_under_mouse()
+	var current_day = floori(GameManager.get_time_now()/86400.0)
+	for node in already_filled_cells.values():
+		var last_watered_day = int(node.saved_entry.get("last_watered_day", -1))
+		var can_be_watered = last_watered_day != current_day and node.phase == node.Phase.PLANT_GROWING
+		node.set_tint(not (node == hovering_over_item and can_be_watered))
+
+func water_item(node):
+	if node == null or not is_instance_valid(node):
+		return
+	if node.phase != node.Phase.PLANT_GROWING:
+		return
+	var entry = node.saved_entry
+	var current_day = floori(GameManager.get_time_now()/86400.0)
+	var last_watered_day = int(entry.get("last_watered_day", -1))
+	if last_watered_day == current_day:
+		$"Watering Can".show_already_watered_panel()
+		return
+	var grow_duration = node.item_being_placed.grow_duration
+	var time_reduction = grow_duration * 0.1
+	entry["planted_at_time"] -= time_reduction
+	entry["food_start_time"] = float(entry.get("food_start_time", entry["planted_at_time"] + grow_duration)) - time_reduction
+	entry["last_watered_day"] = current_day
+	node.start_growing(float(entry["planted_at_time"]))
 	GameManager.save_game()

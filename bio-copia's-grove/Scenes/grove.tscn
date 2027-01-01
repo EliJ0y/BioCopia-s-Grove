@@ -14,6 +14,7 @@
 [ext_resource type="PackedScene" uid="uid://dbaqimgyl04b7" path="res://Scenes/cheats_for_testing.tscn" id="12_nsnxl"]
 [ext_resource type="PackedScene" uid="uid://bj0aj5h40fij5" path="res://Scenes/shovel.tscn" id="12_ofg1g"]
 [ext_resource type="PackedScene" uid="uid://bbbsyltg018gu" path="res://Scenes/animals.tscn" id="12_uqjfs"]
+[ext_resource type="PackedScene" uid="uid://d2vrjriccilg1" path="res://Scenes/watering_can.tscn" id="13_ofg1g"]
 
 [node name="Grove" type="Node2D" unique_id=72831343]
 script = ExtResource("1_ljmod")
@@ -110,6 +111,8 @@ theme_override_font_sizes/font_size = 50
 [node name="Grovepedia" parent="." unique_id=984212147 instance=ExtResource("12_kln5w")]
 
 [node name="Shovel" parent="." unique_id=1978687323 instance=ExtResource("12_ofg1g")]
+
+[node name="Watering Can" parent="." unique_id=1683218671 instance=ExtResource("13_ofg1g")]
 
 [node name="Cheats For Testing" parent="." unique_id=402113816 instance=ExtResource("12_nsnxl")]
 
