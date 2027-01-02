@@ -3,7 +3,13 @@ extends TextureButton
 signal move_requested(item_node)
 signal harvest_food_requested(plant)
 
+const food_types = ["grain", "fruit", "vegetable", "meat", "liquid"]
+signal feed_requested(item_node)
+
 enum Phase {PLANT_GROWING, FINISHED_GROWING, FOOD_GROWING, FOOD_READY, FOOD_HARVESTED}
+
+@onready var panels = [$CanvasLayer/Panel, $CanvasLayer/Panel2, $CanvasLayer/Panel3]
+var panel_offsets = {}
 
 var item_being_placed: ShopItemsResource
 
@@ -18,6 +24,12 @@ var saved_entry: Dictionary
 
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
+	for p in panels:
+		panel_offsets[p] = p.position
+
+func open_panel(p: Panel):
+	p.position = global_position + panel_offsets[p]
+	p.show()
 
 func set_item_texture(item: ShopItemsResource):
 	item_being_placed = item
@@ -103,50 +115,54 @@ func refresh_panel():
 	if item_being_placed == null or not item_being_placed.growable:
 		return
 	var can_spend_exp = phase in [Phase.PLANT_GROWING, Phase.FOOD_GROWING, Phase.FOOD_HARVESTED]
-	$"Panel/EXP Needed".visible = can_spend_exp
-	$"Panel/EXP Available".visible = can_spend_exp
-	$"Panel/EXP Needed".text = "EXP Needed: " + str(get_action_cost())
-	$"Panel/EXP Available".text = "EXP Availabe: " + str(GameManager.lifetime_exp)
+	$"CanvasLayer/Panel/EXP Needed".visible = can_spend_exp
+	$"CanvasLayer/Panel/EXP Available".visible = can_spend_exp
+	$"CanvasLayer/Panel/EXP Needed".text = "EXP Needed: " + str(get_action_cost())
+	$"CanvasLayer/Panel/EXP Available".text = "EXP Availabe: " + str(GameManager.lifetime_exp)
 	
 	match phase:
-		Phase.PLANT_GROWING: $"Panel/Spend EXP?".text = "Spend EXP to speed up growth?"
-		Phase.FINISHED_GROWING: $"Panel/Spend EXP?".text = "The plant is fully grown."
-		Phase.FOOD_GROWING: $"Panel/Spend EXP?".text = "Spend EXP to speed up food growth?"
-		Phase.FOOD_READY: $"Panel/Spend EXP?".text = "The food is fully grown. Harvest?"
-		Phase.FOOD_HARVESTED: $"Panel/Spend EXP?".text = "Spend EXP to regrow food?"
+		Phase.PLANT_GROWING: $"CanvasLayer/Panel/Spend EXP?".text = "Spend EXP to speed up growth?"
+		Phase.FINISHED_GROWING: $"CanvasLayer/Panel/Spend EXP?".text = "The plant is fully grown."
+		Phase.FOOD_GROWING: $"CanvasLayer/Panel/Spend EXP?".text = "Spend EXP to speed up food growth?"
+		Phase.FOOD_READY: $"CanvasLayer/Panel/Spend EXP?".text = "The food is fully grown. Harvest?"
+		Phase.FOOD_HARVESTED: $"CanvasLayer/Panel/Spend EXP?".text = "Spend EXP to regrow food?"
 	
 	if phase == Phase.FINISHED_GROWING or is_speeding_up:
-		$"Panel/Spend EXP?".text = ""
-		$"Panel/EXP Needed".text = ""
-		$"Panel/EXP Available".text = ""
-		$Panel/Yes.hide()
-		$Panel/No.hide()
-		$Panel/Close.show()
+		$"CanvasLayer/Panel/Spend EXP?".text = ""
+		$"CanvasLayer/Panel/EXP Needed".text = ""
+		$"CanvasLayer/Panel/EXP Available".text = ""
+		$CanvasLayer/Panel/Yes.hide()
+		$CanvasLayer/Panel/No.hide()
+		$CanvasLayer/Panel/Close.show()
 	else:
-		$Panel/Yes.show()
-		$Panel/No.show()
-		$Panel/Close.hide()
+		$CanvasLayer/Panel/Yes.show()
+		$CanvasLayer/Panel/No.show()
+		$CanvasLayer/Panel/Close.hide()
 
 
 func _on_pressed() -> void:
-	if $Panel.visible or $Panel2.visible:
-		$Panel.hide()
-		$Panel2.hide()
+	if $CanvasLayer/Panel.visible or $CanvasLayer/Panel2.visible or $CanvasLayer/Panel3.visible:
+		$CanvasLayer/Panel.hide()
+		$CanvasLayer/Panel2.hide()
+		$CanvasLayer/Panel3.hide()
 		return
-	if can_be_moved():
+	if item_being_placed.item_type.to_lower() in food_types and not GameManager.visiting_animals.is_empty():
+		open_panel($CanvasLayer/Panel3)
+		move_to_front()
+	elif can_be_moved():
 		show_move_panel()
 	elif item_being_placed.growable:
 		show_info_panel()
 
 func show_move_panel():
 	var is_plant = item_being_placed.growable
-	$Panel2/Grown_Harvested.visible = is_plant
-	$Panel2.show()
+	$CanvasLayer/Panel2/Grown_Harvested.visible = is_plant
+	open_panel($CanvasLayer/Panel2)
 	move_to_front()
 
 func show_info_panel():
 	refresh_panel()
-	$Panel.show()
+	open_panel($CanvasLayer/Panel)
 	move_to_front()
 
 func _on_yes_pressed() -> void:
@@ -157,19 +173,19 @@ func _on_yes_pressed() -> void:
 		return
 	var cost = get_action_cost()
 	if not GameManager.spend_exp_for_speedup(cost):
-		$"Panel/Spend EXP?".text = "Not enough EXP!"
+		$"CanvasLayer/Panel/Spend EXP?".text = "Not enough EXP!"
 	else:
-		$Panel.hide()
+		$CanvasLayer/Panel.hide()
 		match phase:
 			Phase.PLANT_GROWING: speedup_plant()
 			Phase.FOOD_GROWING: speedup_food()
 			Phase.FOOD_HARVESTED: regrow_food()
 
 func _on_no_pressed() -> void:
-	$Panel.hide()
+	$CanvasLayer/Panel.hide()
 
 func _on_close_pressed() -> void:
-	$Panel.hide()
+	$CanvasLayer/Panel.hide()
 
 func speedup_plant():
 	is_speeding_up = true
@@ -207,7 +223,7 @@ func harvest_food():
 	food_harvested = true
 	saved_entry["food_harvested"] = true
 	GameManager.save_game()
-	$Panel.hide()
+	$CanvasLayer/Panel.hide()
 	update_growth()
 
 func regrow_food():
@@ -220,21 +236,21 @@ func regrow_food():
 
 
 func _process(delta: float) -> void:
-	if not $Panel.visible or item_being_placed == null or not item_being_placed.growable:
+	if not $CanvasLayer/Panel.visible or item_being_placed == null or not item_being_placed.growable:
 		return
 	if is_speeding_up:
-		$"Panel/Time left to grow".text = "Speeding up Growth!"
+		$"CanvasLayer/Panel/Time left to grow".text = "Speeding up Growth!"
 		return
 	var plant_seconds_left = maxi(0, ceili((planted_at_time + item_being_placed.grow_duration) - GameManager.get_time_now()))
 	var food_seconds_left = maxi(0, ceili((food_start_time + item_being_placed.food_grow_duration) - GameManager.get_time_now()))
 	match phase:
 		Phase.PLANT_GROWING: 
-			$"Panel/Time left to grow".text = "Time left to grow: " + format_time(plant_seconds_left)
-		Phase.FINISHED_GROWING: $"Panel/Time left to grow".text = "Plant fully grown!"
+			$"CanvasLayer/Panel/Time left to grow".text = "Time left to grow: " + format_time(plant_seconds_left)
+		Phase.FINISHED_GROWING: $"CanvasLayer/Panel/Time left to grow".text = "Plant fully grown!"
 		Phase.FOOD_GROWING:
-			$"Panel/Time left to grow".text = "Time left to grow: " + format_time(food_seconds_left)
-		Phase.FOOD_READY: $"Panel/Time left to grow".text = "Food ready for harvest!"
-		Phase.FOOD_HARVESTED: $"Panel/Time left to grow".text = "No food currently growing."
+			$"CanvasLayer/Panel/Time left to grow".text = "Time left to grow: " + format_time(food_seconds_left)
+		Phase.FOOD_READY: $"CanvasLayer/Panel/Time left to grow".text = "Food ready for harvest!"
+		Phase.FOOD_HARVESTED: $"CanvasLayer/Panel/Time left to grow".text = "No food currently growing."
 
 func format_time(total_seconds: int) -> String:
 	var hours = floori(total_seconds / 3600.0)
@@ -256,19 +272,29 @@ func can_be_moved() -> bool:
 	return phase in [Phase.FINISHED_GROWING, Phase.FOOD_HARVESTED]
 
 func _on_move_pressed() -> void:
-	$Panel2.hide()
+	$CanvasLayer/Panel2.hide()
 	move_requested.emit(self)
 
 func _on_stay_pressed() -> void:
-	$Panel2.hide()
+	$CanvasLayer/Panel2.hide()
 	if phase == Phase.FOOD_HARVESTED:
 		show_info_panel()
 
 func start_carrying():
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
-	$Panel.hide()
-	$Panel2.hide()
+	$CanvasLayer/Panel.hide()
+	$CanvasLayer/Panel2.hide()
 	move_to_front()
 
 func after_move():
 	item_placed()
+
+
+#placing food closer for animals to feed
+func _on_feed_pressed() -> void:
+	$CanvasLayer/Panel3.hide()
+	feed_requested.emit(self)
+
+func _on_keep_pressed() -> void:
+	$CanvasLayer/Panel3.hide()
+	show_move_panel()

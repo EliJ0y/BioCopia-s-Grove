@@ -29,6 +29,9 @@ var move_origin_cell: Vector2i
 var digging_mode = false
 var watering_mode = false
 
+var feeding_node: TextureButton
+var food_cursor: Sprite2D
+
 
 # Called when the node enters the scene tree for the first time.
 func _ready() -> void:
@@ -70,6 +73,8 @@ func _process(delta: float) -> void:
 		update_dig_glow()
 	if watering_mode:
 		update_watering_glow()
+	if feeding_node != null:
+		food_cursor.global_position = get_global_mouse_position()
 
 func load_placed_items():
 	await get_tree().process_frame
@@ -86,6 +91,7 @@ func load_placed_items():
 		node.saved_entry = entry
 		node.harvest_food_requested.connect(on_harvest_food_requested)
 		node.move_requested.connect(on_move_requested)
+		node.feed_requested.connect(on_feed_requested)
 		if not entry.has("planted_at_time"):
 			entry["planted_at_time"] = GameManager.get_time_now()
 		node.start_growing(float(entry["planted_at_time"]))
@@ -156,6 +162,10 @@ func _unhandled_input(event: InputEvent) -> void:
 			if is_valid_position(snapped_position):
 				confirm_move(snapped_position)
 		return
+	if feeding_node != null:
+		if event.is_action_pressed("ui_cancel"):
+			cancel_feeding()
+		return
 	if item_getting_placed == null:
 		return
 	if event.is_action_pressed("ui_cancel"):
@@ -171,6 +181,7 @@ func cancel_placing():
 	stop_digging()
 	stop_watering()
 	cancel_moving()
+	cancel_feeding()
 	if item_getting_placed == null:
 		return
 	item_getting_placed.queue_free()
@@ -196,6 +207,7 @@ func confirm_placement(snapped_pos: Vector2):
 	item_getting_placed.saved_entry = entry
 	item_getting_placed.harvest_food_requested.connect(on_harvest_food_requested)
 	item_getting_placed.move_requested.connect(on_move_requested)
+	item_getting_placed.feed_requested.connect(on_feed_requested)
 	#the func from placed_item scene
 	item_getting_placed.item_placed()
 	item_getting_placed.start_growing(planted_at_time)
@@ -246,7 +258,7 @@ func _on_owner_name_focus_exited() -> void:
 
 
 func on_move_requested(node):
-	if item_getting_placed != null or item_being_moved != null:
+	if item_getting_placed != null or item_being_moved != null or feeding_node != null:
 		return
 	item_being_moved = node
 	move_origin_cell = Vector2i(int(node.saved_entry["x"]), int(node.saved_entry["y"]))
@@ -382,3 +394,48 @@ func water_item(node):
 		GameManager.save_game()
 	elif node.item_being_placed.growable and node.phase == node.Phase.PLANT_GROWING:
 		$"Watering Can".show_already_watered_panel()
+
+
+func on_feed_requested(node):
+	cancel_placing()
+	feeding_node = node
+	food_cursor = Sprite2D.new()
+	food_cursor.texture = node.texture_normal
+	food_cursor.scale = node.size / node.texture_normal.get_size()
+	food_cursor.z_index = 10
+	add_child(food_cursor)
+	node.hide()
+
+func cancel_feeding():
+	if feeding_node == null:
+		return
+	feeding_node.show()
+	food_cursor.queue_free()
+	feeding_node = null
+
+func try_feed(animal_node: Control, animal: AnimalsResource) -> bool:
+	if feeding_node == null:
+		return false
+	var node = feeding_node
+	var food = food_cursor
+	feeding_node = null
+	food.global_position = animal_node.global_position + Vector2(animal_node.size.x / 2, animal_node.size.y)
+	var eats = randf() < animal.get_eat_chance(node.item_being_placed.item_type)
+	if eats:
+		already_filled_cells.erase(Vector2i(int(node.saved_entry["x"]), int(node.saved_entry["y"])))
+		GameManager.placed_items.erase(node.saved_entry)
+		node.queue_free()
+		GameManager.save_game()
+	finish_feeding(animal_node, node, food, eats)
+	return true
+
+func finish_feeding(animal_node, node, food, eats):
+	await get_tree().create_timer(1.0).timeout
+	food.queue_free()
+	if not eats and is_instance_valid(node):
+		node.show()
+	if is_instance_valid(animal_node):
+		if eats:
+			$Animals.show_hearts(animal_node)
+		else:
+			$Animals.show_broken_heart(animal_node)
