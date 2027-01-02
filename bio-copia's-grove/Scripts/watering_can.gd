@@ -3,6 +3,7 @@ extends Node2D
 signal watering_mode_toggled(active: bool)
 @onready var cursor_watering_can: Sprite2D = $"CanvasLayer/Cursor Watering Can"
 @onready var panel: Panel = $CanvasLayer/Panel
+@onready var panel_2: Panel = $CanvasLayer/Panel2
 
 var active = false
 
@@ -15,6 +16,12 @@ func _exit_tree() -> void:
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 
 func _on_watering_can_pressed() -> void:
+	if GameManager.rained_today():
+		if active:
+			set_active(false)
+			watering_mode_toggled.emit(false)
+		panel_2.show()
+		return
 	set_active(not active)
 	watering_mode_toggled.emit(active)
 
@@ -37,3 +44,6 @@ func show_already_watered_panel():
 func _on_close_pressed() -> void:
 	panel.hide()
 	update_cursor()
+
+func _on_okay_pressed() -> void:
+	panel_2.hide()

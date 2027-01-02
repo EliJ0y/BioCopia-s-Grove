@@ -74,6 +74,8 @@ var forced_visit_animals: Array[String] = []
 var visitor_timer: Timer
 var infinite_resources = false
 
+var last_rained_date = ""
+
 
 func _ready() -> void:
 	game_time = Time.get_unix_time_from_system()
@@ -136,7 +138,8 @@ func save_game():
 		"visitor_last_departure": visitor_last_departure,
 		"animal_visit_counts": animal_visit_counts,
 		"tutorial_skipped_or_completed": tutorial_skipped_or_completed,
-		"time_offset": game_time - Time.get_unix_time_from_system()
+		"time_offset": game_time - Time.get_unix_time_from_system(),
+		"last_rained_date": last_rained_date
 	}
 	
 	var file = FileAccess.open(save_path, FileAccess.WRITE)
@@ -181,6 +184,7 @@ func load_game():
 		current_tutorial_stage = Tutorial.TUTORIAL_FINISHED
 	time_offset = float(data.get("time_offset", 0.0))
 	game_time = Time.get_unix_time_from_system() + time_offset
+	last_rained_date = data.get("last_rained_date", "") 
 
 func reset_game():
 	levels_played = 0
@@ -206,6 +210,7 @@ func reset_game():
 	tutorial_skipped_or_completed = false
 	tutorial_stage_changed.emit(current_tutorial_stage)
 	game_time = Time.get_unix_time_from_system()
+	last_rained_date = ""
 	
 	if FileAccess.file_exists(save_path):
 		DirAccess.remove_absolute(save_path)
@@ -421,3 +426,6 @@ func catchup_visitors():
 	last_visitor_check = now
 	if changed:
 		save_game()
+
+func rained_today():
+	return last_rained_date == Time.get_date_string_from_system()

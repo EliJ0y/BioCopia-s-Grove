@@ -15,6 +15,7 @@
 [ext_resource type="PackedScene" uid="uid://bj0aj5h40fij5" path="res://Scenes/shovel.tscn" id="12_ofg1g"]
 [ext_resource type="PackedScene" uid="uid://bbbsyltg018gu" path="res://Scenes/animals.tscn" id="12_uqjfs"]
 [ext_resource type="PackedScene" uid="uid://d2vrjriccilg1" path="res://Scenes/watering_can.tscn" id="13_ofg1g"]
+[ext_resource type="PackedScene" uid="uid://dw5u2dxdm8emc" path="res://Scenes/weather.tscn" id="15_lreth"]
 
 [node name="Grove" type="Node2D" unique_id=72831343]
 script = ExtResource("1_ljmod")
@@ -115,6 +116,8 @@ theme_override_font_sizes/font_size = 50
 [node name="Watering Can" parent="." unique_id=1683218671 instance=ExtResource("13_ofg1g")]
 
 [node name="Cheats For Testing" parent="." unique_id=402113816 instance=ExtResource("12_nsnxl")]
+
+[node name="Weather" parent="." unique_id=1134767351 instance=ExtResource("15_lreth")]
 
 [node name="Game Manager" parent="." unique_id=1306400138 instance=ExtResource("11_pjb1j")]
 

@@ -1,0 +1,131 @@
+[gd_scene format=3 uid="uid://dw5u2dxdm8emc"]
+
+[ext_resource type="Texture2D" uid="uid://do1yrw5c86sp8" path="res://Assets/rain-cloud.png" id="1_1ihj1"]
+[ext_resource type="Script" uid="uid://c57aus6o5m87p" path="res://Scripts/weather.gd" id="1_b08di"]
+[ext_resource type="Texture2D" uid="uid://bjlcawk3ip41p" path="res://Assets/sun.png" id="1_i2i2w"]
+[ext_resource type="Texture2D" uid="uid://dqi4kg2bpyfdx" path="res://Assets/sun-ray.png" id="1_jgqug"]
+[ext_resource type="Texture2D" uid="uid://b7dnnjytyfhmh" path="res://Assets/rain.png" id="2_ri88m"]
+[ext_resource type="Texture2D" uid="uid://c27pplrswkw0y" path="res://Assets/wind.png" id="4_jgqug"]
+
+[node name="Weather" type="Node2D" unique_id=1134767351]
+script = ExtResource("1_b08di")
+
+[node name="None" type="Node2D" parent="." unique_id=1657035251]
+
+[node name="Sunny" type="Node2D" parent="." unique_id=20414120]
+visible = false
+
+[node name="Ray" type="Sprite2D" parent="Sunny" unique_id=672652554]
+modulate = Color(1, 1, 1, 0.627451)
+position = Vector2(646.00006, 365)
+scale = Vector2(0.7, 0.7)
+texture = ExtResource("1_jgqug")
+
+[node name="Sun" type="Sprite2D" parent="Sunny" unique_id=560183051]
+position = Vector2(645, 120)
+scale = Vector2(0.4, 0.4)
+texture = ExtResource("1_i2i2w")
+
+[node name="Rainy" type="Node2D" parent="." unique_id=1229131088]
+visible = false
+
+[node name="Rain Cloud" type="Sprite2D" parent="Rainy" unique_id=1815358174]
+position = Vector2(180, 130)
+scale = Vector2(0.5, 0.5)
+texture = ExtResource("1_1ihj1")
+
+[node name="Rain Cloud2" type="Sprite2D" parent="Rainy" unique_id=450852021]
+position = Vector2(490, 130)
+scale = Vector2(0.5, 0.5)
+texture = ExtResource("1_1ihj1")
+
+[node name="Rain Cloud3" type="Sprite2D" parent="Rainy" unique_id=1364041961]
+position = Vector2(800, 130)
+scale = Vector2(0.5, 0.5)
+texture = ExtResource("1_1ihj1")
+
+[node name="Rain Cloud4" type="Sprite2D" parent="Rainy" unique_id=1091667753]
+position = Vector2(1110, 130)
+scale = Vector2(0.5, 0.5)
+texture = ExtResource("1_1ihj1")
+
+[node name="Rain" type="Sprite2D" parent="Rainy" unique_id=527875205]
+modulate = Color(1, 1, 1, 0.49803922)
+position = Vector2(170, 580)
+scale = Vector2(0.5, 0.5)
+texture = ExtResource("2_ri88m")
+
+[node name="Rain2" type="Sprite2D" parent="Rainy" unique_id=1724761031]
+modulate = Color(1, 1, 1, 0.49803922)
+position = Vector2(480, 580)
+scale = Vector2(0.5, 0.5)
+texture = ExtResource("2_ri88m")
+
+[node name="Rain3" type="Sprite2D" parent="Rainy" unique_id=574132958]
+modulate = Color(1, 1, 1, 0.49803922)
+position = Vector2(790, 580)
+scale = Vector2(0.5, 0.5)
+texture = ExtResource("2_ri88m")
+
+[node name="Rain4" type="Sprite2D" parent="Rainy" unique_id=306097146]
+modulate = Color(1, 1, 1, 0.49803922)
+position = Vector2(1100, 580)
+scale = Vector2(0.5, 0.5)
+texture = ExtResource("2_ri88m")
+
+[node name="Windy" type="Node2D" parent="." unique_id=1717884282]
+visible = false
+
+[node name="Wind" type="Sprite2D" parent="Windy" unique_id=1179686642]
+modulate = Color(1, 1, 1, 0.49803922)
+position = Vector2(85.00001, 156)
+scale = Vector2(0.3, 0.3)
+texture = ExtResource("4_jgqug")
+
+[node name="Wind2" type="Sprite2D" parent="Windy" unique_id=1088386204]
+modulate = Color(1, 1, 1, 0.49803922)
+position = Vector2(151, 399)
+scale = Vector2(0.3, 0.3)
+texture = ExtResource("4_jgqug")
+
+[node name="Wind3" type="Sprite2D" parent="Windy" unique_id=2003747060]
+modulate = Color(1, 1, 1, 0.49803922)
+position = Vector2(348, 596)
+scale = Vector2(0.3, 0.3)
+texture = ExtResource("4_jgqug")
+
+[node name="Wind4" type="Sprite2D" parent="Windy" unique_id=147840582]
+modulate = Color(1, 1, 1, 0.49803922)
+position = Vector2(464, 98)
+scale = Vector2(0.3, 0.3)
+texture = ExtResource("4_jgqug")
+
+[node name="Wind5" type="Sprite2D" parent="Windy" unique_id=367150370]
+modulate = Color(1, 1, 1, 0.49803922)
+position = Vector2(614, 318.00003)
+scale = Vector2(0.3, 0.3)
+texture = ExtResource("4_jgqug")
+
+[node name="Wind6" type="Sprite2D" parent="Windy" unique_id=2138610356]
+modulate = Color(1, 1, 1, 0.49803922)
+position = Vector2(802, 517)
+scale = Vector2(0.3, 0.3)
+texture = ExtResource("4_jgqug")
+
+[node name="Wind7" type="Sprite2D" parent="Windy" unique_id=1329863829]
+modulate = Color(1, 1, 1, 0.49803922)
+position = Vector2(972, 190)
+scale = Vector2(0.3, 0.3)
+texture = ExtResource("4_jgqug")
+
+[node name="Wind8" type="Sprite2D" parent="Windy" unique_id=1332722311]
+modulate = Color(1, 1, 1, 0.49803922)
+position = Vector2(1137, 640)
+scale = Vector2(0.3, 0.3)
+texture = ExtResource("4_jgqug")
+
+[node name="Wind9" type="Sprite2D" parent="Windy" unique_id=519405156]
+modulate = Color(1, 1, 1, 0.49803922)
+position = Vector2(1191, 359)
+scale = Vector2(0.3, 0.3)
+texture = ExtResource("4_jgqug")

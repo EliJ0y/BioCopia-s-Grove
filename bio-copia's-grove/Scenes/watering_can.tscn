@@ -90,5 +90,70 @@ grow_vertical = 0
 theme_override_font_sizes/font_size = 24
 text = "Close"
 
+[node name="Panel2" type="Panel" parent="CanvasLayer" unique_id=1739734651]
+visible = false
+z_index = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -223.5
+offset_top = -100.0
+offset_right = 223.5
+offset_bottom = 100.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_styles/panel = SubResource("StyleBoxTexture_v4ryr")
+
+[node name="Rained_Raining" type="Label" parent="CanvasLayer/Panel2" unique_id=2076946808]
+layout_mode = 1
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -180.5
+offset_top = 16.0
+offset_right = 181.5
+offset_bottom = 50.0
+grow_horizontal = 2
+theme_override_colors/font_color = Color(0, 0, 0, 1)
+theme_override_font_sizes/font_size = 24
+text = "There was rainfall today!"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="No Need" type="Label" parent="CanvasLayer/Panel2" unique_id=536462485]
+layout_mode = 1
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -180.5
+offset_top = 62.0
+offset_right = 181.5
+offset_bottom = 96.0
+grow_horizontal = 2
+theme_override_colors/font_color = Color(0, 0, 0, 1)
+theme_override_font_sizes/font_size = 24
+text = "No need to water the plants!"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Okay" type="Button" parent="CanvasLayer/Panel2" unique_id=1558010526]
+layout_mode = 1
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -35.0
+offset_top = -56.0
+offset_right = 35.0
+offset_bottom = -14.0
+grow_horizontal = 2
+grow_vertical = 0
+theme_override_font_sizes/font_size = 24
+text = "Okay"
+
 [connection signal="pressed" from="Watering Can" to="." method="_on_watering_can_pressed"]
 [connection signal="pressed" from="CanvasLayer/Panel/Close" to="." method="_on_close_pressed"]
+[connection signal="pressed" from="CanvasLayer/Panel2/Okay" to="." method="_on_okay_pressed"]

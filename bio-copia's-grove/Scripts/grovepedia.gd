@@ -72,6 +72,7 @@ func _on_grovepedia_pressed() -> void:
 	$"../Animals".visible = false
 	$"../Shovel".visible = false 
 	$"../Watering Can".visible = false
+	$"../Weather".visible = false
 
 func _on_back_arrow_pressed() -> void:
 	if entry_information.visible == true:
@@ -87,6 +88,7 @@ func _on_back_arrow_pressed() -> void:
 	$"../Animals".visible = true
 	$"../Shovel".visible = true
 	$"../Watering Can".visible = true
+	$"../Weather".visible = true
 	if GameManager.tutorial_is(GameManager.Tutorial.READ_GROVEPEDIA):
 		GameManager.advance_tutorial()
 	
