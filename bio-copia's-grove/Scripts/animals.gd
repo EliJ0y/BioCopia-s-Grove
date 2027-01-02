@@ -20,7 +20,7 @@ func _ready() -> void:
 	draw_visitors()
 
 func on_place_pressed(place: TextureButton):
-	if not get_parent().try_feed(place, place_animals[place]):
+	if not get_parent().try_interact(place, place_animals[place]):
 		show_hearts(place)
 
 func show_animal_in(place: TextureButton, animal: AnimalsResource):

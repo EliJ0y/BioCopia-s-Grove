@@ -29,6 +29,8 @@ centered = false
 
 [node name="Placed Items" type="Node2D" parent="." unique_id=1310062519]
 
+[node name="Weather" parent="." unique_id=1134767351 instance=ExtResource("15_lreth")]
+
 [node name="Control" type="Control" parent="." unique_id=2108334458]
 layout_mode = 3
 anchors_preset = 15
@@ -116,8 +118,6 @@ theme_override_font_sizes/font_size = 50
 [node name="Watering Can" parent="." unique_id=1683218671 instance=ExtResource("13_ofg1g")]
 
 [node name="Cheats For Testing" parent="." unique_id=402113816 instance=ExtResource("12_nsnxl")]
-
-[node name="Weather" parent="." unique_id=1134767351 instance=ExtResource("15_lreth")]
 
 [node name="Game Manager" parent="." unique_id=1306400138 instance=ExtResource("11_pjb1j")]
 

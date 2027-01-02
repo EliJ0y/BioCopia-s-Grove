@@ -269,11 +269,11 @@ offset_bottom = 96.0
 grow_horizontal = 2
 theme_override_colors/font_color = Color(0, 0, 0, 1)
 theme_override_font_sizes/font_size = 24
-text = "Place it closer to feed?"
+text = "Place it closer to feed/interact?"
 horizontal_alignment = 1
 vertical_alignment = 1
 
-[node name="Feed" type="Button" parent="CanvasLayer/Panel3" unique_id=1176997653]
+[node name="Place" type="Button" parent="CanvasLayer/Panel3" unique_id=1176997653]
 layout_mode = 1
 anchors_preset = 7
 anchor_left = 0.5
@@ -311,5 +311,5 @@ text = "No"
 [connection signal="pressed" from="CanvasLayer/Panel/Close" to="." method="_on_close_pressed"]
 [connection signal="pressed" from="CanvasLayer/Panel2/Move" to="." method="_on_move_pressed"]
 [connection signal="pressed" from="CanvasLayer/Panel2/Stay" to="." method="_on_stay_pressed"]
-[connection signal="pressed" from="CanvasLayer/Panel3/Feed" to="." method="_on_feed_pressed"]
+[connection signal="pressed" from="CanvasLayer/Panel3/Place" to="." method="_on_place_pressed"]
 [connection signal="pressed" from="CanvasLayer/Panel3/Keep" to="." method="_on_keep_pressed"]

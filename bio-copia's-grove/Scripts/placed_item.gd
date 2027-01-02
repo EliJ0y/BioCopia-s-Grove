@@ -4,7 +4,8 @@ signal move_requested(item_node)
 signal harvest_food_requested(plant)
 
 const food_types = ["grain", "fruit", "vegetable", "meat", "liquid"]
-signal feed_requested(item_node)
+const toy_types = ["stationary", "throwable", "movable"]
+signal interact_requested(item_node)
 
 enum Phase {PLANT_GROWING, FINISHED_GROWING, FOOD_GROWING, FOOD_READY, FOOD_HARVESTED}
 
@@ -146,7 +147,8 @@ func _on_pressed() -> void:
 		$CanvasLayer/Panel2.hide()
 		$CanvasLayer/Panel3.hide()
 		return
-	if item_being_placed.item_type.to_lower() in food_types and not GameManager.visiting_animals.is_empty():
+	var type = item_being_placed.item_type.to_lower()
+	if (type in food_types or type in toy_types) and not GameManager.visiting_animals.is_empty():
 		open_panel($CanvasLayer/Panel3)
 		move_to_front()
 	elif can_be_moved():
@@ -291,9 +293,9 @@ func after_move():
 
 
 #placing food closer for animals to feed
-func _on_feed_pressed() -> void:
+func _on_place_pressed() -> void:
 	$CanvasLayer/Panel3.hide()
-	feed_requested.emit(self)
+	interact_requested.emit(self)
 
 func _on_keep_pressed() -> void:
 	$CanvasLayer/Panel3.hide()

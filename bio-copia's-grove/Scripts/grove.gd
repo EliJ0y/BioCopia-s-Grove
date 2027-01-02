@@ -29,8 +29,10 @@ var move_origin_cell: Vector2i
 var digging_mode = false
 var watering_mode = false
 
-var feeding_node: TextureButton
-var food_cursor: Sprite2D
+var interact_node: TextureButton
+var item_cursor: Sprite2D
+var play_chance = 0.5
+var throw_play_target: Control
 
 
 # Called when the node enters the scene tree for the first time.
@@ -73,8 +75,8 @@ func _process(delta: float) -> void:
 		update_dig_glow()
 	if watering_mode:
 		update_watering_glow()
-	if feeding_node != null:
-		food_cursor.global_position = get_global_mouse_position()
+	if interact_node != null:
+		item_cursor.global_position = get_global_mouse_position()
 
 func load_placed_items():
 	await get_tree().process_frame
@@ -91,7 +93,7 @@ func load_placed_items():
 		node.saved_entry = entry
 		node.harvest_food_requested.connect(on_harvest_food_requested)
 		node.move_requested.connect(on_move_requested)
-		node.feed_requested.connect(on_feed_requested)
+		node.interact_requested.connect(on_interact_requested)
 		if not entry.has("planted_at_time"):
 			entry["planted_at_time"] = GameManager.get_time_now()
 		node.start_growing(float(entry["planted_at_time"]))
@@ -162,9 +164,9 @@ func _unhandled_input(event: InputEvent) -> void:
 			if is_valid_position(snapped_position):
 				confirm_move(snapped_position)
 		return
-	if feeding_node != null:
+	if interact_node != null:
 		if event.is_action_pressed("ui_cancel"):
-			cancel_feeding()
+			cancel_interacting()
 		return
 	if item_getting_placed == null:
 		return
@@ -181,7 +183,7 @@ func cancel_placing():
 	stop_digging()
 	stop_watering()
 	cancel_moving()
-	cancel_feeding()
+	cancel_interacting()
 	if item_getting_placed == null:
 		return
 	item_getting_placed.queue_free()
@@ -207,7 +209,7 @@ func confirm_placement(snapped_pos: Vector2):
 	item_getting_placed.saved_entry = entry
 	item_getting_placed.harvest_food_requested.connect(on_harvest_food_requested)
 	item_getting_placed.move_requested.connect(on_move_requested)
-	item_getting_placed.feed_requested.connect(on_feed_requested)
+	item_getting_placed.interact_requested.connect(on_interact_requested)
 	#the func from placed_item scene
 	item_getting_placed.item_placed()
 	item_getting_placed.start_growing(planted_at_time)
@@ -222,7 +224,7 @@ func on_harvest_food_requested(plant):
 	if food == null:
 		return
 	if not $Inventory.has_free_slot():
-		plant.get_node("Panel/Spend EXP?").text = "Inventory Full!"
+		plant.get_node("CanvasLayer/Panel/Spend EXP?").text = "Inventory Full!"
 	else:
 		$Inventory.add_inventory_item(food)
 		plant.harvest_food()
@@ -248,7 +250,7 @@ func _on_owner_name_mouse_exited() -> void:
 	if not owner_name.has_focus():
 		owner_name.add_theme_stylebox_override("normal", empty_style)
 
-func _on_owner_name_text_submitted(new_text: String) -> void:
+func _on_owner_name_text_submitted(new_text: String):
 	owner_name.release_focus()
 
 func _on_owner_name_focus_exited() -> void:
@@ -258,7 +260,7 @@ func _on_owner_name_focus_exited() -> void:
 
 
 func on_move_requested(node):
-	if item_getting_placed != null or item_being_moved != null or feeding_node != null:
+	if item_getting_placed != null or item_being_moved != null or interact_node != null:
 		return
 	item_being_moved = node
 	move_origin_cell = Vector2i(int(node.saved_entry["x"]), int(node.saved_entry["y"]))
@@ -360,8 +362,8 @@ func stop_watering():
 func update_watering_glow():
 	var hovering_over_item = get_item_under_mouse()
 	for node in already_filled_cells.values():
-		var can_be_watered = node == hovering_over_item and can_be_watered(node)
-		node.set_tint(not can_be_watered)
+		var can_water = node == hovering_over_item and can_be_watered(node)
+		node.set_tint(not can_water)
 
 func on_started_raining():
 	stop_watering()
@@ -396,46 +398,143 @@ func water_item(node):
 		$"Watering Can".show_already_watered_panel()
 
 
-func on_feed_requested(node):
+func on_interact_requested(node):
 	cancel_placing()
-	feeding_node = node
-	food_cursor = Sprite2D.new()
-	food_cursor.texture = node.texture_normal
-	food_cursor.scale = node.size / node.texture_normal.get_size()
-	food_cursor.z_index = 10
-	add_child(food_cursor)
+	interact_node = node
+	item_cursor = Sprite2D.new()
+	item_cursor.texture = node.texture_normal
+	item_cursor.scale = node.size / node.texture_normal.get_size()
+	item_cursor.z_index = 10
+	add_child(item_cursor)
 	node.hide()
 
-func cancel_feeding():
-	if feeding_node == null:
+func cancel_interacting():
+	throw_play_target = null
+	if interact_node == null:
 		return
-	feeding_node.show()
-	food_cursor.queue_free()
-	feeding_node = null
+	interact_node.show()
+	item_cursor.queue_free()
+	interact_node = null
 
-func try_feed(animal_node: Control, animal: AnimalsResource) -> bool:
-	if feeding_node == null:
+func try_interact(animal_node: Control, animal: AnimalsResource) -> bool:
+	if interact_node == null:
 		return false
-	var node = feeding_node
-	var food = food_cursor
-	feeding_node = null
-	food.global_position = animal_node.global_position + Vector2(animal_node.size.x / 2, animal_node.size.y)
-	var eats = randf() < animal.get_eat_chance(node.item_being_placed.item_type)
-	if eats:
-		already_filled_cells.erase(Vector2i(int(node.saved_entry["x"]), int(node.saved_entry["y"])))
-		GameManager.placed_items.erase(node.saved_entry)
-		node.queue_free()
-		GameManager.save_game()
-	finish_feeding(animal_node, node, food, eats)
+	var type = interact_node.item_being_placed.item_type.to_lower()
+	if type == "throwable":
+		throw_play_target = animal_node
+	elif type == "stationary":
+		play_stationary_toy(animal_node)
+	else:
+		feed_animal(animal_node, animal)
 	return true
 
-func finish_feeding(animal_node, node, food, eats):
+func _input(event: InputEvent) -> void:
+	if throw_play_target != null and event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
+		get_viewport().set_input_as_handled()
+		throw_toy(get_global_mouse_position())
+
+func put_near_feet(animal_node: Control, sprite: Sprite2D):
+	var item_size = sprite.texture.get_size() * sprite.scale
+	var rect = animal_node.get_global_rect()
+	sprite.global_position = Vector2(rect.position.x + item_size.x / 3, rect.end.y - item_size.y / 3)
+
+func remove_item(node):
+	already_filled_cells.erase(Vector2i(int(node.saved_entry["x"]), int(node.saved_entry["y"])))
+	GameManager.placed_items.erase(node.saved_entry)
+	node.queue_free()
+
+func return_item(node):
+	if is_instance_valid(node) and not node.is_queued_for_deletion():
+		node.show()
+
+func show_reaction(animal_node: Control, liked: bool):
+	if not is_instance_valid(animal_node):
+		return
+	if liked:
+		$Animals.show_hearts(animal_node)
+	else:
+		$Animals.show_broken_heart(animal_node)
+
+
+func feed_animal(animal_node: Control, animal: AnimalsResource):
+	var node = interact_node
+	var food = item_cursor
+	interact_node = null
+	put_near_feet(animal_node, food)
+	var eats = randf() < animal.get_eat_chance(node.item_being_placed.item_type)
+	if eats:
+		remove_item(node)
+		GameManager.save_game()
 	await get_tree().create_timer(1.0).timeout
 	food.queue_free()
-	if not eats and is_instance_valid(node):
-		node.show()
-	if is_instance_valid(animal_node):
-		if eats:
-			$Animals.show_hearts(animal_node)
-		else:
-			$Animals.show_broken_heart(animal_node)
+	return_item(node)
+	show_reaction(animal_node, eats)
+
+func use_up_toy(node):
+	var entry = node.saved_entry
+	entry["uses_left"] = int(entry.get("uses_left", node.item_being_placed.number_of_uses)) - 1
+	if entry["uses_left"] < 1:
+		remove_item(node)
+	GameManager.save_game()
+
+func play_stationary_toy(animal_node: Control):
+	var node = interact_node
+	var toy = item_cursor
+	interact_node = null
+	put_near_feet(animal_node, toy)
+	await get_tree().create_timer(1.0).timeout
+	var played = randf() < play_chance
+	if played:
+		use_up_toy(node)
+		GameManager.save_game()
+	toy.queue_free()
+	return_item(node)
+	show_reaction(animal_node, played)
+
+func throw_toy(target: Vector2):
+	var animal_node = throw_play_target
+	var node = interact_node
+	var toy = item_cursor
+	throw_play_target = null
+	interact_node = null
+	
+	var played = randf() < play_chance
+	if played:
+		use_up_toy(node)
+	
+	var toy_scale = toy.scale
+	toy.global_position = animal_node.get_global_rect().get_center()
+	var throw = create_tween().set_parallel(true)
+	throw.tween_property(toy, "global_position", target, 0.8)
+	throw.tween_property(toy, "scale", Vector2.ZERO, 0.8)
+	await throw.finished
+	
+	if not played:
+		show_reaction(animal_node, false)
+		await get_tree().create_timer(3.0).timeout
+		toy.queue_free()
+		return_item(node)
+		return
+	
+	animal_node.disabled = true
+	var start_scale = animal_node.scale
+	var start_position = animal_node.position
+	var centre = start_position + animal_node.size * start_scale / 2
+	
+	var chase_toy = create_tween().set_parallel(true)
+	chase_toy.tween_property(animal_node, "scale", Vector2.ZERO, 0.8)
+	chase_toy.tween_property(animal_node, "position", centre, 0.8)
+	await chase_toy.finished
+	
+	var chase_return = create_tween().set_parallel(true)
+	chase_return.tween_property(animal_node, "scale", start_scale, 0.8)
+	chase_return.tween_property(animal_node, "position", start_position, 0.8)
+	await chase_return.finished
+	
+	toy.scale = toy_scale
+	put_near_feet(animal_node, toy)
+	show_reaction(animal_node, true)
+	await get_tree().create_timer(1.0).timeout
+	animal_node.disabled = false
+	toy.queue_free()
+	return_item(node)
